@@ -86,12 +86,14 @@ public sealed class Die : IDie, IEquatable<Die>
     /// </example>
     public int Roll()
     {
+        // Next(SideCount) + 1 rather than Next(1, SideCount + 1): the latter overflows to
+        // int.MinValue and throws when SideCount is int.MaxValue.
 #if NET6_0_OR_GREATER
-        return Random.Shared.Next(1, SideCount + 1);
+        return Random.Shared.Next(SideCount) + 1;
 #else
         lock (SharedRandomLock)
         {
-            return SharedRandom.Next(1, SideCount + 1);
+            return SharedRandom.Next(SideCount) + 1;
         }
 #endif
     }
