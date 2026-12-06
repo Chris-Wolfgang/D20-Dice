@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795267102149,
+  "lastUpdate": 1796562357815,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -1830,6 +1830,72 @@ window.BENCHMARK_DATA = {
             "value": 3.8643121793866158,
             "unit": "ns",
             "range": "± 0.034729170552600344"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "aa0534ed9066e80025725e995d5b21079b4ec514",
+          "message": "fix(die): roll a die with int.MaxValue sides without overflow (#533)\n\nDie.Roll used Random.Next(1, SideCount + 1); for SideCount int.MaxValue the\n+ 1 wrapped to int.MinValue and Next threw ArgumentOutOfRangeException.\nUse Next(SideCount) + 1, valid for every SideCount >= 2.\n\nCloses #516\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-06T08:03:08-05:00",
+          "tree_id": "71c57b4b309de7fbd4edb03f1ccbb88d78cb29b8",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/aa0534ed9066e80025725e995d5b21079b4ec514"
+        },
+        "date": 1796562354976,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 8.14577873547872,
+            "unit": "ns",
+            "range": "± 0.021003009098580452"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 7.7450110912323,
+            "unit": "ns",
+            "range": "± 0.017915291954902768"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 21.232159078121185,
+            "unit": "ns",
+            "range": "± 0.06013289136189086"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 1638.7503884633381,
+            "unit": "ns",
+            "range": "± 7.178034882136857"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 229.82768034934998,
+            "unit": "ns",
+            "range": "± 4.1209045403206535"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 304.60785722732544,
+            "unit": "ns",
+            "range": "± 2.480899820558168"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 3.8864883358279863,
+            "unit": "ns",
+            "range": "± 0.01348496842622036"
           }
         ]
       }
