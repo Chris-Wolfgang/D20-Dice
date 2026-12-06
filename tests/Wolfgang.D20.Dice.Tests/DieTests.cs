@@ -91,6 +91,21 @@ public class DieTests
 
 
     [Fact]
+    public void Roll_when_SideCount_is_int_MaxValue_returns_value_within_bounds()
+    {
+        // Arrange
+        var die = new Die(int.MaxValue);
+
+        // Act
+        var result = die.Roll();
+
+        // Assert
+        Assert.InRange(result, 1, int.MaxValue);
+    }
+
+
+
+    [Fact]
     public void Roll_when_d6_produces_values_including_min_and_max()
     {
         // Arrange — roll enough times to statistically guarantee a 1 and a 6
