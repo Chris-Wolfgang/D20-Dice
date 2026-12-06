@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795932592868,
+  "lastUpdate": 1796537239493,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "Mutation score": [
@@ -237,6 +237,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/1936661a970c40df76e76ed1e5056ebdb6e81ecf"
         },
         "date": 1795932586799,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.D20.Dice.Tests)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "4a585111114d32a1b954db168a0ee7889a187ab1",
+          "message": "build(deps): bump the net8.0+ xunit.runner.visualstudio ref to 4.0.2 (#515)\n\nDependabot does not offer this bump because the project also targets\n.NET Framework slots that runner 4.x does not support. The older-slot\npins ([2.8.2], [2.4.5]) are unchanged.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T16:09:21Z",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/4a585111114d32a1b954db168a0ee7889a187ab1"
+        },
+        "date": 1796537233566,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
