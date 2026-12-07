@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-07
+
+MINOR (0.x line): includes one breaking change, the 10,000-die pool cap
+(`Dice.MaxDieCount`, #394). `AssemblyVersion` stays `1.0.0.0`.
+
+### Breaking changes
+
+- A `Dice` pool now holds at most `Dice.MaxDieCount` (10,000) dice: the constructors throw and `Dice.TryParse` fails with `"Die count must be at most 10000."` above that, counting across terms, so untrusted notation such as `"2000000000d6"` can no longer exhaust memory or stall the process. Pools above 10,000 dice were previously accepted (ADR-0009). (#394)
+
+### Added
+
+- The package now ships a `net11.0` build, and the unit tests run on .NET 11. (#458)
+
+### Fixed
+
+- `Die.Roll()` (and `Dice.Roll()` on a pool holding such a die) no longer throws `ArgumentOutOfRangeException` for a die with `int.MaxValue` sides, which `new Die(int.MaxValue)` and `Dice.TryParse("1d2147483647")` both accept. (#533)
+- `Die.Roll()` and `Dice.Roll()` are now thread-safe on .NET Framework and .NET Standard 2.0: the shared `System.Random` those targets use is serialised with a lock, so concurrent rolls can no longer corrupt it and leave every later roll stuck on `MinValue`. (.NET 6+ already rolled through the thread-safe `Random.Shared`.) (#393)
+- The NuGet package no longer asks you to accept its MIT licence when you install it. (#423)
+
+### Internal
+
+- The dice-notation parser uses one cached `Regex` on every target instead of the regex source generator on net8.0 and net10.0, so the library builds byte-identically on Linux and Windows. Parsing results are unchanged. (#378)
+
 ## [0.9.0] - 2026-09-27
 
 MINOR, driven by a dependency: `Wolfgang.TryPattern` moves from 0.4.1 to
@@ -291,7 +314,8 @@ runtime behavior change vs v0.5.0.
 Releases before 0.5.1 (`v0.1.0` through `v0.5.0`, July 2025 to May 2026) predate this file;
 their notes are on the [GitHub Releases page](https://github.com/Chris-Wolfgang/D20-Dice/releases).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.7.1...v0.7.2
