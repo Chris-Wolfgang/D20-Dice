@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.9.0/docfx_project/docs/introduction.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/docfx_project/docs/introduction.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -75,15 +75,16 @@
 
 <p>Welcome to Wolfgang.D20.Dice!</p>
 <h2 id="overview">Overview</h2>
-<p>Wolfgang.D20.Dice is a .NET library for simulating tabletop dice rolls using standard dice notation (e.g., <code>2d6+3</code>). It provides a strongly-typed <code>Dice</code> class with roll generation, notation parsing, and value-equality semantics.</p>
+<p>Wolfgang.D20.Dice is a .NET library for simulating tabletop dice rolls using standard dice notation (e.g., <code>2d6+1d4+3</code>). It provides a <code>Die</code> type for a single die and an immutable <code>Dice</code> pool with roll generation, notation parsing, and value-equality semantics.</p>
 <h2 id="key-features">Key Features</h2>
 <ul>
-<li><strong>Dice Notation</strong> — standard <code>XdY+Z</code> format with any die count, side count, and modifier</li>
-<li><strong>Parsing</strong> — <code>Dice.TryParse(&quot;1d20+5&quot;)</code> with full validation, returning a <code>Result&lt;T&gt;</code> from <a href="https://github.com/Chris-Wolfgang/Try-Pattern">Wolfgang.TryPattern</a></li>
-<li><strong>Roll Generation</strong> — <code>Roll()</code> produces a random result within the valid range</li>
-<li><strong>Min/Max Calculation</strong> — <code>MinValue</code> and <code>MaxValue</code> computed from the dice configuration</li>
-<li><strong>Equality</strong> — full <code>IEquatable&lt;Dice&gt;</code> and <code>IEqualityComparer&lt;Dice&gt;</code> implementation</li>
-<li><strong>ToString</strong> — formats back to dice notation (<code>2d6+3</code>, <code>1d20</code>, <code>3d8-2</code>)</li>
+<li><strong>Dice Notation</strong> — standard <code>XdY+Z</code> format, including heterogeneous pools such as <code>2d6+1d4+3</code></li>
+<li><strong><code>Die</code> and <code>Dice</code></strong> — a single die, or an immutable pool of dice with a flat modifier; the <code>WithDie</code> / <code>Without</code> / <code>WithModifier</code> builders return a new pool rather than mutating the current one</li>
+<li><strong>Parsing</strong> — <code>Dice.TryParse(&quot;2d6+1d4+3&quot;)</code> with full validation, returning a <code>Result&lt;T&gt;</code> from <a href="https://github.com/Chris-Wolfgang/Try-Pattern">Wolfgang.TryPattern</a>; a pool holds at most <code>Dice.MaxDieCount</code> (10,000) dice</li>
+<li><strong>Roll Generation</strong> — <code>Roll()</code> produces a random result within the valid range and is safe to call from any thread on every target framework</li>
+<li><strong>Min/Max and Averages</strong> — <code>MinValue</code> and <code>MaxValue</code> computed from the dice and the modifier, plus the <code>AverageRoundedUp()</code> / <code>AverageRoundedDown()</code> extension methods</li>
+<li><strong>Equality</strong> — <code>IEquatable&lt;Dice&gt;</code> and <code>IEquatable&lt;Die&gt;</code>; pools compare order-independently, so a <code>Dice</code> is a safe dictionary key</li>
+<li><strong>ToString</strong> — formats back to dice notation (<code>2d6+1d4+3</code>, <code>1d20</code>, <code>3d8-2</code>), always culture-invariant</li>
 </ul>
 <h2 id="getting-help">Getting Help</h2>
 <p>If you need help with Wolfgang.D20.Dice, please:</p>
@@ -97,7 +98,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.9.0/docfx_project/docs/introduction.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/docfx_project/docs/introduction.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

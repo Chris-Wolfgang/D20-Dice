@@ -1,23 +1,23 @@
 Summary
-  Generated on: 9/27/2026 - 11:08:47 PM
-  Coverage date: 9/27/2026 - 11:08:44 PM
+  Generated on: 12/7/2026 - 11:39:07 PM
+  Coverage date: 12/7/2026 - 11:39:05 PM
   Parser: Cobertura
   Assemblies: 2
   Classes: 10
   Files: 10
   Line coverage: 100%
-  Covered lines: 632
+  Covered lines: 744
   Uncovered lines: 0
-  Coverable lines: 632
-  Total lines: 2431
-  Branch coverage: 94.3% (117 of 124)
-  Covered branches: 117
-  Total branches: 124
-  Method coverage: 100% (147 of 147)
-  Full method coverage: 100% (147 of 147)
-  Covered methods: 147
-  Fully covered methods: 147
-  Total methods: 147
+  Coverable lines: 744
+  Total lines: 2806
+  Branch coverage: 92.7% (141 of 152)
+  Covered branches: 141
+  Total branches: 152
+  Method coverage: 100% (165 of 165)
+  Full method coverage: 100% (165 of 165)
+  Covered methods: 165
+  Fully covered methods: 165
+  Total methods: 165
 
 Wolfgang.D20.Dice                                       100%
   Wolfgang.D20.AverageRollExtensions                    100%

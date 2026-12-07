@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.9.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/docfx_project/docs/getting-started.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -105,7 +105,8 @@ Console.WriteLine($&quot;Range: {attackRoll.MinValue}–{attackRoll.MaxValue}&qu
 var parseResult = Dice.TryParse(&quot;1d20+5&quot;);
 if (parseResult.Succeeded)
 {
-    Console.WriteLine($&quot;Parsed: {parseResult.Value} → {parseResult.Value.Roll()}&quot;);
+    // Value is Dice? (null only on failure), so it is safe to dereference once Succeeded is true.
+    Console.WriteLine($&quot;Parsed: {parseResult.Value} → {parseResult.Value!.Roll()}&quot;);
 }
 </code></pre>
 <h2 id="next-steps">Next Steps</h2>
@@ -116,7 +117,7 @@ if (parseResult.Succeeded)
 </ul>
 <h2 id="common-issues">Common Issues</h2>
 <h3 id="parsing-fails-for-valid-looking-notation">Parsing fails for valid-looking notation</h3>
-<p><code>Dice.TryParse</code> expects the format <code>XdY</code>, <code>XdY+Z</code>, or <code>XdY-Z</code> where X is optional (defaults to 1). The die count must be at least 1 and the side count at least 2. Check <code>result.ErrorMessage</code> for details on why parsing failed.</p>
+<p><code>Dice.TryParse</code> accepts any number of dice terms (<code>XdY</code>, where X is optional and defaults to 1, and <code>d</code> or <code>D</code>) and flat modifiers (<code>+Z</code> / <code>-Z</code>) in any order, ignoring whitespace: <code>2d6+1d4+3</code>, <code>d20-1</code>, <code>2D6</code> and a modifier-only <code>+3</code> all parse. A negative dice term (<code>-1d6</code>) is rejected, the die count must be at least 1, the side count at least 2, and the dice in the whole notation may not exceed <code>Dice.MaxDieCount</code> (10,000). Check <code>result.ErrorMessage</code> for the reason a parse failed.</p>
 <h3 id="modifier-can-be-negative">Modifier can be negative</h3>
 <p>A negative modifier is valid — <code>new Dice(1, 20, -2)</code> creates <code>1d20-2</code>. The <code>MinValue</code> property accounts for the modifier, so it may be less than 1.</p>
 <h2 id="additional-resources">Additional Resources</h2>
@@ -129,7 +130,7 @@ if (parseResult.Succeeded)
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.9.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

@@ -162,6 +162,19 @@ references:
   isSpec: "True"
   fullName: Wolfgang.D20.Dice.GetHashCode
   nameWithType: Dice.GetHashCode
+- uid: Wolfgang.D20.Dice.MaxDieCount
+  name: MaxDieCount
+  href: api/Wolfgang.D20.Dice.html#Wolfgang_D20_Dice_MaxDieCount
+  commentId: P:Wolfgang.D20.Dice.MaxDieCount
+  fullName: Wolfgang.D20.Dice.MaxDieCount
+  nameWithType: Dice.MaxDieCount
+- uid: Wolfgang.D20.Dice.MaxDieCount*
+  name: MaxDieCount
+  href: api/Wolfgang.D20.Dice.html#Wolfgang_D20_Dice_MaxDieCount_
+  commentId: Overload:Wolfgang.D20.Dice.MaxDieCount
+  isSpec: "True"
+  fullName: Wolfgang.D20.Dice.MaxDieCount
+  nameWithType: Dice.MaxDieCount
 - uid: Wolfgang.D20.Dice.MaxValue
   name: MaxValue
   href: api/Wolfgang.D20.Dice.html#Wolfgang_D20_Dice_MaxValue
