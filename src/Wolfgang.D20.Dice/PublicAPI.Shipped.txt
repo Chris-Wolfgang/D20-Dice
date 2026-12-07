@@ -9,6 +9,7 @@ static Wolfgang.D20.AverageRollExtensions.AverageRoundedDown(this Wolfgang.D20.I
 static Wolfgang.D20.AverageRollExtensions.AverageRoundedDown(this Wolfgang.D20.IDie! die) -> int
 static Wolfgang.D20.AverageRollExtensions.AverageRoundedUp(this Wolfgang.D20.IDice! dice) -> int
 static Wolfgang.D20.AverageRollExtensions.AverageRoundedUp(this Wolfgang.D20.IDie! die) -> int
+static Wolfgang.D20.Dice.MaxDieCount.get -> int
 static Wolfgang.D20.Dice.TryParse(string? notation) -> Wolfgang.TryPattern.Result<Wolfgang.D20.Dice?>!
 Wolfgang.D20.AverageRollExtensions
 Wolfgang.D20.Dice

@@ -9,7 +9,7 @@
          would add a TFM with nothing to express (recorded for #391; the fleet's default list
          includes it). -->
     <TargetFrameworks>net462;netstandard2.0;net8.0;net10.0;net11.0</TargetFrameworks>
-    <Version>0.9.0</Version>
+    <Version>0.10.0</Version>
     <!-- API/ABI compatibility gate (#169), implemented with the SDK's ApiCompat-based
          PackageValidation: the packed API surface is validated against the last released version at
          pack time (including in release.yaml), so an accidental breaking change fails the pack. Bump
