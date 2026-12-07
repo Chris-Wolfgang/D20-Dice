@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796562357815,
+  "lastUpdate": 1796665594839,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -1896,6 +1896,72 @@ window.BENCHMARK_DATA = {
             "value": 3.8864883358279863,
             "unit": "ns",
             "range": "± 0.01348496842622036"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "df8d1342af976bec25314d651f5da94d2836a50a",
+          "message": "Release v0.10.0 — 10,000-die pool cap, net11.0, Roll fixes (#540)\n\n* release: v0.10.0\n\nMINOR bump under the 0.x policy (v0.* repos get 0.(m+1).0). Includes one\nbreaking change: Dice pools are capped at Dice.MaxDieCount (10,000) (#394).\n\n- Version 0.9.0 -> 0.10.0 (AssemblyVersion stays 1.0.0.0)\n- Fold Dice.MaxDieCount into PublicAPI.Shipped.txt\n- Assemble CHANGELOG [0.10.0] from the fragments; drop the #395 entry\n  that #471 superseded; fix the compare-link footer\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T12:44:40-05:00",
+          "tree_id": "f500e8594312804dee8c56f9db4065bd2c029752",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/df8d1342af976bec25314d651f5da94d2836a50a"
+        },
+        "date": 1796665593069,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 4.433891775707404,
+            "unit": "ns",
+            "range": "± 0.00908373474704205"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 4.441896279652913,
+            "unit": "ns",
+            "range": "± 0.007786524580060206"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 10.952090486884117,
+            "unit": "ns",
+            "range": "± 0.012230993795564485"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 1103.2668170928955,
+            "unit": "ns",
+            "range": "± 45.33521160177944"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 174.23728203773499,
+            "unit": "ns",
+            "range": "± 0.785386818660244"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 212.49359957377115,
+            "unit": "ns",
+            "range": "± 1.1131280822491327"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 2.696557400127252,
+            "unit": "ns",
+            "range": "± 0.004819018053058102"
           }
         ]
       }
