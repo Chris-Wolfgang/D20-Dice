@@ -2,7 +2,7 @@
 
   <!-- LangVersion and Nullable come from Directory.Build.props (see the library project). This
        project is never packed, so it carries no Version or Copyright of its own; Copyright is
-       computed in Directory.Build.props for every project. -->
+       set once in Directory.Build.props for every project. -->
   <PropertyGroup>
     <TargetFrameworks>net462;net47;net471;net472;net48;net481;net5.0;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>

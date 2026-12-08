@@ -4,11 +4,10 @@ This guide will help you quickly get up and running with Wolfgang.D20.Dice.
 
 ## Prerequisites
 
-- The .NET 10.0 SDK is required to build the highest TFM.
-- Building the `net462` target additionally requires the .NET Framework 4.6.2 reference assemblies / targeting pack (typically installed via Visual Studio's ".NET desktop development" workload on Windows; the SDK alone does not include them, and `net462` builds are Windows-only).
-- The `netstandard2.0` and `net8.0` targets build with the .NET 10 SDK alone on any OS.
+- The .NET 11.0 SDK is required to build the highest TFM; `global.json` pins it.
+- Every target, `net462` included, builds with that SDK alone on any OS: the library references `Microsoft.NETFramework.ReferenceAssemblies` for `net462`, so no Visual Studio workload or targeting pack is needed.
 
-The library ships against `net462`, `netstandard2.0`, `net8.0`, and `net10.0`.
+The library ships against `net462`, `netstandard2.0`, `net8.0`, `net10.0`, and `net11.0`.
 
 ## Installation
 
