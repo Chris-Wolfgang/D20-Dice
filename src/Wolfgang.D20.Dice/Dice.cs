@@ -695,14 +695,21 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
 
     private static Result<int> TryGetModifierValue(string value, bool negative)
     {
-        if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var modifierValue))
+        // Parse the magnitude as a long and range-check after applying the sign: an int magnitude
+        // cannot hold 2147483648, so "-2147483648" (int.MinValue, which ToString emits for a pool
+        // with that modifier) would otherwise be rejected.
+        if (!long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var magnitude))
         {
             return Result<int>.Failure("Modifier value is out of range.");
         }
 
-        // int.Parse of the magnitude cannot represent the negation of int.MinValue, but the magnitude
-        // itself never exceeds int.MaxValue here, so negation is always safe.
-        return Result<int>.Success(negative ? -modifierValue : modifierValue);
+        var modifierValue = negative ? -magnitude : magnitude;
+        if (modifierValue < int.MinValue || modifierValue > int.MaxValue)
+        {
+            return Result<int>.Failure("Modifier value is out of range.");
+        }
+
+        return Result<int>.Success((int)modifierValue);
     }
 
 
