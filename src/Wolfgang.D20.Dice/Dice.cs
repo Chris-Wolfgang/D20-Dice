@@ -188,6 +188,9 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// <summary>
     /// The minimum value that can be rolled with the dice in the collection and the modifier.
     /// </summary>
+    /// <exception cref="OverflowException">
+    /// The die count plus <see cref="Modifier"/> is outside the range of <see cref="int"/>.
+    /// </exception>
     public int MinValue
     {
         get
@@ -205,6 +208,9 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// <summary>
     /// The maximum value that can be rolled with the dice in the collection and the modifier.
     /// </summary>
+    /// <exception cref="OverflowException">
+    /// The sum of the side counts plus <see cref="Modifier"/> is outside the range of <see cref="int"/>.
+    /// </exception>
     public int MaxValue
     {
         get
@@ -236,6 +242,10 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// Safe to call concurrently from any number of threads on every target framework; see
     /// <see cref="Die.Roll"/>.
     /// </remarks>
+    /// <exception cref="OverflowException">
+    /// The total rolled plus <see cref="Modifier"/> is outside the range of <see cref="int"/>; only possible
+    /// when <see cref="MinValue"/> or <see cref="MaxValue"/> is out of range too.
+    /// </exception>
     /// <example>
     /// <code>
     /// var dice = new Dice(3, 6); // 3d6
