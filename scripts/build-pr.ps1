@@ -97,6 +97,35 @@ else {
     }
 }
 
+# pr.yaml builds every project it finds, not only the solution's members, so a
+# project outside the solution (the AotSmoke harness, for one) that no longer
+# compiles is red in CI. Build those too, or the local gate passes what CI fails.
+if ($failed.Count -eq 0) {
+    $solution = @(Get-ChildItem -Path . -File | Where-Object { $_.Extension -in '.sln', '.slnx' }) | Select-Object -First 1
+    if ($solution) {
+        $listed = @(dotnet sln $solution.FullName list 2>$null)
+        if ($LASTEXITCODE -ne 0) {
+            Write-Fail "Could not list the projects in $($solution.Name)"
+            $failed += "Build"
+        }
+        else {
+            $inSolution = @($listed | Where-Object { $_ -match '\.(cs|vb|fs)proj\s*$' } |
+                ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $solution.DirectoryName $_.Trim())) })
+            $outside = @(Get-ChildItem -Path . -Recurse -File -Include '*.csproj', '*.vbproj', '*.fsproj' |
+                Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' -and $inSolution -notcontains $_.FullName })
+            foreach ($proj in $outside) {
+                Write-Host "Building (not in $($solution.Name)): $($proj.FullName)" -ForegroundColor White
+                dotnet build $proj.FullName --configuration Release
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Fail "Build failed: $($proj.Name)"
+                    $failed += "Build"
+                    break
+                }
+            }
+        }
+    }
+}
+
 # ============================================================================
 # STEP 2: Run Tests
 # ============================================================================
@@ -145,9 +174,21 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # are seen; a regex over the raw csproj misses both.
             $tfmRaw = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release -getProperty:TargetFrameworks 2>$null |
                 Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+            # A failed evaluation must fail the run, as it does in pr.yaml, not read as
+            # "no target frameworks" and skip the project.
+            if ($LASTEXITCODE -ne 0) {
+                Write-Fail "MSBuild evaluation of TargetFrameworks failed: $($testProj.FullName)"
+                $failed += "Tests (TFM evaluation)"
+                break
+            }
             if (-not $tfmRaw) {
                 $tfmRaw = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release -getProperty:TargetFramework 2>$null |
                     Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Fail "MSBuild evaluation of TargetFramework failed: $($testProj.FullName)"
+                    $failed += "Tests (TFM evaluation)"
+                    break
+                }
             }
             $tfmRaw = ("$tfmRaw" -replace '^TargetFrameworks?[=:]\s*', '') -replace '\s', ''
 
@@ -243,7 +284,11 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
     $coverageFiles = Get-ChildItem -Path TestResults -Recurse -Filter coverage.cobertura.xml -ErrorAction SilentlyContinue
 
     if (-not $coverageFiles) {
-        Write-Host "No coverage files found — skipping"
+        # pr.yaml fails here rather than skipping: tests ran, so no coverage files means the
+        # collector produced nothing and the gate cannot run - and a gate that cannot run must
+        # fail, or a local "all checks passed" hides a broken collector.
+        Write-Fail "No coverage files found - the collector produced nothing, so the coverage gate cannot run"
+        $failed += "Coverage"
     }
     else {
         # ReportGenerator is pinned in .config/dotnet-tools.json, exactly as pr.yaml
