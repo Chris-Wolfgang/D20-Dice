@@ -58,7 +58,7 @@ if (parseResult.Succeeded)
 
 ### Parsing fails for valid-looking notation
 
-`Dice.TryParse` accepts any number of dice terms (`XdY`, where X is optional and defaults to 1, and `d` or `D`) and flat modifiers (`+Z` / `-Z`) in any order, ignoring whitespace: `2d6+1d4+3`, `d20-1`, `2D6` and a modifier-only `+3` all parse. A negative dice term (`-1d6`) is rejected, the die count must be at least 1, the side count at least 2, and the dice in the whole notation may not exceed `Dice.MaxDieCount` (10,000). Check `result.ErrorMessage` for the reason a parse failed.
+`Dice.TryParse` accepts any number of dice terms (`XdY`, where X is optional and defaults to 1, and `d` or `D`) and flat modifiers (`+Z` / `-Z`) in any order: `2d6+1d4+3`, `d20-1`, `2D6` and a modifier-only `+3` all parse. Every term after the first needs a `+` or `-`, and whitespace is allowed around terms and operators (`2d6 + 3`) but not inside one, so `2d6 3`, `2d6d4` and `2 d6` are rejected rather than read as something else. A negative dice term (`-1d6`) is rejected, the die count must be at least 1, the side count at least 2, and the dice in the whole notation may not exceed `Dice.MaxDieCount` (10,000). Check `result.ErrorMessage` for the reason a parse failed.
 
 ### Modifier can be negative
 

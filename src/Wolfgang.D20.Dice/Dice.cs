@@ -26,8 +26,11 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     private const int MaxDieCountValue = 10_000;
 
     // Tokeniser for TryParse: anchored at the current position (\G), one dice term (XdY, X optional,
-    // d or D) or one signed flat modifier per match.
-    private const string TokenPattern = @"\G(?<sign>[+-]?)(?:(?<dieCount>\d*)[dD](?<sideCount>\d+)|(?<modifier>\d+))";
+    // d or D) or one flat modifier per match, with its optional sign. Whitespace is allowed before and
+    // after the sign and after the term, never inside a number, so "2d6 3" cannot run together into
+    // "2d63". [0-9] rather than \d: \d also matches non-ASCII digits, which int.TryParse with the
+    // invariant culture then rejects with a misleading "out of range" message.
+    private const string TokenPattern = @"\G\s*(?<sign>[+-]?)\s*(?:(?<dieCount>[0-9]*)[dD](?<sideCount>[0-9]+)|(?<modifier>[0-9]+))\s*";
 
     private readonly List<Die> _dice = new();
 
@@ -517,9 +520,11 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// Tries to parse a string representation of dice notation into a <see cref="Dice"/> instance.
     /// </summary>
     /// <param name="notation">
-    /// The dice notation to parse, for example <c>2d6+1d4+3</c>. Whitespace is ignored. The notation may
-    /// contain any number of dice terms (<c>XdY</c>) and flat modifiers (<c>+Z</c> / <c>-Z</c>), as long
-    /// as the dice add up to no more than <see cref="MaxDieCount"/>.
+    /// The dice notation to parse, for example <c>2d6+1d4+3</c>. The notation may contain any number of
+    /// dice terms (<c>XdY</c>) and flat modifiers (<c>+Z</c> / <c>-Z</c>), as long as the dice add up to no
+    /// more than <see cref="MaxDieCount"/>. Every term after the first needs a <c>+</c> or <c>-</c>
+    /// operator. Whitespace is allowed around terms and operators (<c>2d6 + 3</c>) but not inside a term,
+    /// so <c>2d6 3</c> and <c>2 d6</c> fail.
     /// </param>
     /// <returns>
     /// A <see cref="Result{T}"/> containing the parsed <see cref="Dice"/> instance if successful;
@@ -537,7 +542,6 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// </code>
     /// </example>
     [SuppressMessage("Major Code Smell", "S8969:Remove this null-forgiving operator", Justification = "`notation!` is required on net462/netstandard2.0 whose string.IsNullOrWhiteSpace lacks [NotNullWhen(false)]; the ! is redundant on modern TFMs only.")]
-    [SuppressMessage("Major Code Smell", "S3267:Loops should be simplified with 'LINQ' expressions", Justification = "The explicit foreach + StringBuilder loop is a zero-allocation hot path; LINQ .Where(...).ToArray() would allocate an IEnumerator plus intermediate char[].")]
     public static Result<Dice?> TryParse(string? notation)
     {
         if (string.IsNullOrWhiteSpace(notation))
@@ -545,24 +549,10 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
             return Result<Dice?>.Failure("Value cannot be null or empty.");
         }
 
-        // Remove all whitespace so "2d6 + 1d4 + 3" parses the same as "2d6+1d4+3".
-        // Kept as an explicit StringBuilder loop rather than a LINQ expression
-        // (e.g. new string(notation.Where(...).ToArray())): the LINQ form allocates an
-        // intermediate IEnumerator plus a char[] per call, whereas this appends straight
-        // into a right-sized StringBuilder. notation! is required on target frameworks
-        // whose string.IsNullOrWhiteSpace lacks [NotNullWhen] (net462/netstandard2.0).
+        // notation! is required on target frameworks whose string.IsNullOrWhiteSpace lacks [NotNullWhen]
+        // (net462/netstandard2.0). IsNullOrWhiteSpace above guarantees at least one non-whitespace character.
         // ReSharper disable once RedundantSuppressNullableWarningExpression
-        var compact = new StringBuilder(notation!.Length);
-        // ReSharper disable once LoopCanBeConvertedToLinq
-        foreach (var character in notation)
-        {
-            if (!char.IsWhiteSpace(character))
-            {
-                compact.Append(character);
-            }
-        }
-        // IsNullOrWhiteSpace above guarantees at least one non-whitespace character remains.
-        var text = compact.ToString();
+        var text = notation!;
 
         var dice = new List<Die>();
         var modifier = 0;
@@ -572,6 +562,12 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
         {
             var match = TokenRegex().Match(text, position);
             if (!match.Success || match.Index != position)
+            {
+                return Result<Dice?>.Failure("Invalid dice notation format. Value must be in XdY+Z format.");
+            }
+
+            // Every term after the first needs an operator: "2d6d4" or "2d6 3" is not a sum.
+            if (position > 0 && match.Groups["sign"].Length == 0)
             {
                 return Result<Dice?>.Failure("Invalid dice notation format. Value must be in XdY+Z format.");
             }
