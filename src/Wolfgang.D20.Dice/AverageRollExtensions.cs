@@ -46,6 +46,10 @@ public static class AverageRollExtensions
     /// The midpoint of <see cref="IDice.MinValue"/> and <see cref="IDice.MaxValue"/>, rounded up.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="dice"/> is null.</exception>
+    /// <exception cref="OverflowException">
+    /// <see cref="IDice.MinValue"/> or <see cref="IDice.MaxValue"/> throws it: the pool's range, modifier
+    /// included, is outside the range of <see cref="int"/>.
+    /// </exception>
     /// <example>
     /// <code>
     /// int average = new Dice(2, 6).AverageRoundedUp(); // 7.0 -> 7
@@ -96,6 +100,10 @@ public static class AverageRollExtensions
     /// The midpoint of <see cref="IDice.MinValue"/> and <see cref="IDice.MaxValue"/>, rounded down.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="dice"/> is null.</exception>
+    /// <exception cref="OverflowException">
+    /// <see cref="IDice.MinValue"/> or <see cref="IDice.MaxValue"/> throws it: the pool's range, modifier
+    /// included, is outside the range of <see cref="int"/>.
+    /// </exception>
     /// <example>
     /// <code>
     /// // 2d6 averages 7; half damage on a successful save, rounded down, is 3.
@@ -122,7 +130,9 @@ public static class AverageRollExtensions
     /// <returns>The average of the two bounds, always a whole number or a half.</returns>
     private static decimal Average(int minValue, int maxValue)
     {
-        // Promote to decimal before adding so the sum cannot overflow int and the .0 / .5 result stays exact.
+        // Promote to decimal before adding so the sum of the two bounds cannot overflow int and the .0 / .5
+        // result stays exact. (Reading IDice.MinValue / MaxValue to get the bounds can still throw
+        // OverflowException; that happens in the caller, before this runs.)
         return ((decimal)minValue + maxValue) / 2m;
     }
 }

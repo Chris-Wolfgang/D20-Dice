@@ -174,4 +174,28 @@ public class AverageRollExtensionsTests
         Assert.Throws<ArgumentNullException>(() => dice.AverageRoundedDown());
     }
 
+
+
+    [Fact]
+    public void Dice_AverageRoundedUp_when_range_overflows_throws_OverflowException()
+    {
+        // Arrange - 1d6+int.MaxValue: MinValue and MaxValue are both outside the int range.
+        IDice dice = new Dice(1, 6, int.MaxValue);
+
+        // Act & Assert
+        Assert.Throws<OverflowException>(() => dice.AverageRoundedUp());
+    }
+
+
+
+    [Fact]
+    public void Dice_AverageRoundedDown_when_range_overflows_throws_OverflowException()
+    {
+        // Arrange
+        IDice dice = new Dice(1, 6, int.MaxValue);
+
+        // Act & Assert
+        Assert.Throws<OverflowException>(() => dice.AverageRoundedDown());
+    }
+
 }

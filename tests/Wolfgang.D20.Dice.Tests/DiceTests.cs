@@ -495,6 +495,16 @@ public class DiceTests
 
 
 
+    [Fact]
+    public void Roll_when_total_overflows_throws_OverflowException()
+    {
+        // Every roll of 1d6 is at least 1, so 1d6+int.MaxValue overflows on every call.
+        var dice = new Dice(1, 6, int.MaxValue);
+        Assert.Throws<OverflowException>(() => dice.Roll());
+    }
+
+
+
     // ---- Roll ----
 
     [Fact]
