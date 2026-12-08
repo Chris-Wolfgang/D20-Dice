@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796762942648,
+  "lastUpdate": 1796773018306,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -2094,6 +2094,72 @@ window.BENCHMARK_DATA = {
             "value": 1.640131698300441,
             "unit": "ns",
             "range": "± 0.024582891580615003"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e0a8b1085298b3e6419c9bffe73a0813fe933fdf",
+          "message": "chore(ci): fix stale workflow comments and drop other repos' license-audit entries (protected part of #532) (#563)\n\n- docfx.yaml: drop issue numbers that point at unrelated D20-Dice items (#65, #283);\n  the badge colour steps are not the CI gate (CODECOV_MINIMUM is 95)\n- pr.yaml: qualify #654 as repo-template#654; Stage 4/5 ledger files are unread\n- semgrep.yaml: the step maps exit codes in a case, there is no || true\n- license-audit: drop the SQLitePCLRaw override and the K4os / Effort / NMemory /\n  Fare URL mappings; no project in this repo restores those packages\nreproducible-build.yaml's docs/REPRODUCIBLE-BUILD.md path is left: the file is a\nbyte-identical canonical copy from repo-template.\n\nCloses #532\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T18:34:30-05:00",
+          "tree_id": "610a48d40548eced42a83d8dda30548546df3cf5",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/e0a8b1085298b3e6419c9bffe73a0813fe933fdf"
+        },
+        "date": 1796773015680,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 4.203832524518172,
+            "unit": "ns",
+            "range": "± 0.015128523191899897"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 4.18104333927234,
+            "unit": "ns",
+            "range": "± 0.023035800414629003"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 11.174794142444929,
+            "unit": "ns",
+            "range": "± 0.2751160261542476"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 875.0163691838583,
+            "unit": "ns",
+            "range": "± 5.581361691490016"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 130.23554142316183,
+            "unit": "ns",
+            "range": "± 5.914404729745369"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 166.07144260406494,
+            "unit": "ns",
+            "range": "± 2.037254112608718"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 2.5284446043272815,
+            "unit": "ns",
+            "range": "± 0.047715515589997294"
           }
         ]
       }
