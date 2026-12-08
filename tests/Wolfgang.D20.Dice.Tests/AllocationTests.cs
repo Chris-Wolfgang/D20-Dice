@@ -1,7 +1,6 @@
 #if NET6_0_OR_GREATER
 using System;
 using Xunit;
-// ReSharper disable RedundantArgumentDefaultValue — explicit `Die(6)` documents the heterogeneous d6+d6+d4 pool under measurement.
 
 namespace Wolfgang.D20.Tests.Unit;
 
@@ -57,7 +56,7 @@ public class AllocationTests
     public void Dice_Roll_allocates_nothing()
     {
         // Arrange - a heterogeneous pool with a modifier exercises the full Roll path.
-        var dice = new Dice(new[] { new Die(6), new Die(6), new Die(4) }, modifier: 2);
+        var dice = new Dice(new[] { new Die(8), new Die(8), new Die(4) }, modifier: 2);
 
         // Act
         var allocated = MeasureAllocations(() => dice.Roll());
@@ -72,7 +71,7 @@ public class AllocationTests
     public void Dice_MaxValue_allocates_nothing()
     {
         // Arrange
-        var dice = new Dice(new[] { new Die(6), new Die(6), new Die(4) }, modifier: 2);
+        var dice = new Dice(new[] { new Die(8), new Die(8), new Die(4) }, modifier: 2);
 
         // Act
         var allocated = MeasureAllocations(() => _ = dice.MaxValue);
