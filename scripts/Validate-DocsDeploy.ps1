@@ -6,8 +6,8 @@
 .DESCRIPTION
     Checks that the root of origin/gh-pages contains index.html, versions.json and
     .nojekyll, that versions.json is correctly structured, that every referenced
-    version folder exists with an index.html, and that no known stale DocFX root
-    artifacts remain.
+    version folder exists with an index.html, and that the site-root version picker
+    (public/version-picker.js, loaded by every page) is deployed.
 
     Inspects a detached temporary worktree of origin/gh-pages so it validates what
     is actually deployed, not a stale local branch.
@@ -278,25 +278,22 @@ try {
     }
 
     # ------------------------------------------------------------------
-    # 5. Check for known stale DocFX root artifacts
+    # 5. Check the site-root version picker
     # ------------------------------------------------------------------
     Write-Host ""
-    Write-Host "5. Checking for stale DocFX root artifacts..."
+    Write-Host "5. Checking the site-root version picker..."
 
-    # 'public/' is a DocFX build artifact that should never appear at the
-    # gh-pages root; its presence means a previous deploy did not clean up.
-    # A hard failure (the .sh this replaced only warned): a botched deploy
-    # must not validate as good.
-    $stalePatterns = @('public')
-    $foundStale = $false
-    foreach ($p in $stalePatterns) {
-        if (Test-Path (Join-Path $workDir $p)) {
-            Write-Fail "Stale DocFX artifact at the gh-pages root: '$p' - a previous deploy did not clean up"
-            $foundStale = $true
-        }
+    # docfx.yaml deploys the root site's assets on purpose ("root index.html + picker JS at
+    # /public/"), and every page's _appFooter (docfx_project/docfx.json) loads
+    # /<repo>/public/version-picker.js from the gh-pages root. So 'public/' at the root is
+    # expected, not a stale artifact; what a botched deploy leaves is a root WITHOUT the
+    # picker, and every version switcher on the site then fails to load. A hard failure.
+    $picker = Join-Path (Join-Path $workDir 'public') 'version-picker.js'
+    if (Test-Path $picker) {
+        Write-Pass "public/version-picker.js present at the gh-pages root"
     }
-    if (-not $foundStale) {
-        Write-Pass "No known stale DocFX artifacts found at root"
+    else {
+        Write-Fail "public/version-picker.js missing at the gh-pages root - the version picker every page loads is gone"
     }
 }
 finally {
