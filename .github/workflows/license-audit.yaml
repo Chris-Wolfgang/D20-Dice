@@ -75,3 +75,20 @@ jobs:
         with:
           name: license-report
           path: licenses.json
+
+      # The attribution file the package will ship with (release.yaml generates the same
+      # thing before pack). -Strict fails the job when nuget-license rejects the closure,
+      # so drift shows on the pull request rather than as a release without notices.
+      # Uploaded so a reviewer can see what a dependency change does to it; never committed.
+      - name: Generate third-party notices
+        shell: pwsh
+        run: |
+          pwsh ./scripts/third-party-notices.ps1 -Strict -Project "$env:PROJ"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload third-party notices
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: third-party-notices
+          path: src/Wolfgang.D20.Dice/obj/THIRD-PARTY-NOTICES.md
+          retention-days: 30
