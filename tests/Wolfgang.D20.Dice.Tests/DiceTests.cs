@@ -892,12 +892,44 @@ public class DiceTests
     [Theory]
     [InlineData("1d6+12345678901234567890")]
     [InlineData("1d6-12345678901234567890")]
+    [InlineData("1d6+2147483648")]   // int.MaxValue + 1
+    [InlineData("1d6-2147483649")]   // int.MinValue - 1
+    [InlineData("-2147483649")]
     public void TryParse_when_modifier_value_is_out_of_int_range_returns_failure(string notation)
     {
         var result = Dice.TryParse(notation);
 
         Assert.True(result.Failed);
         Assert.Equal("Modifier value is out of range.", result.ErrorMessage);
+    }
+
+
+
+    [Theory]
+    [InlineData("1d6-2147483648", int.MinValue)]
+    [InlineData("-2147483648", int.MinValue)]
+    [InlineData("1d6+2147483647", int.MaxValue)]
+    public void TryParse_when_modifier_is_an_int_boundary_returns_new_Dice(string notation, int modifier)
+    {
+        var result = Dice.TryParse(notation);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(modifier, result.Value!.Modifier);
+    }
+
+
+
+    [Theory]
+    [InlineData(int.MinValue)]
+    [InlineData(int.MaxValue)]
+    public void ToString_when_modifier_is_an_int_boundary_round_trips_through_TryParse(int modifier)
+    {
+        var dice = new Dice(1, 6, modifier);
+
+        var result = Dice.TryParse(dice.ToString());
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(dice, result.Value);
     }
 
 
