@@ -763,6 +763,9 @@ public class DiceTests
     [InlineData("d6-1", 1, -1, "1d6-1")]
     [InlineData("2d6+1d4+3", 3, 3, "2d6+1d4+3")]
     [InlineData("  2d6 + 1d4 + 3 ", 3, 3, "2d6+1d4+3")]
+    [InlineData("2d6 +3", 2, 3, "2d6+3")]
+    [InlineData("2d6+ 3", 2, 3, "2d6+3")]
+    [InlineData("\t1d20 -\t1\r\n", 1, -1, "1d20-1")]   // any whitespace around terms and operators
     [InlineData("1d4+2d6", 3, 0, "1d4+2d6")]
     [InlineData("2D6", 2, 0, "2d6")]           // the regex accepts [dD]; ToString always emits d
     [InlineData("2D6+1D4", 3, 0, "2d6+1d4")]
@@ -788,6 +791,16 @@ public class DiceTests
     [InlineData("-2147483649d6")]
     [InlineData("2d6++1d4")]
     [InlineData("garbage")]
+    [InlineData("2d6d4")]           // no operator between terms
+    [InlineData("2d6 3")]           // a missing +: must not become 2d63
+    [InlineData("2d6 4d4")]         // must not become 2d64+1d4
+    [InlineData("1 0d6")]           // whitespace inside a number: must not become 10d6
+    [InlineData("2 d6")]            // whitespace inside a term
+    [InlineData("1d 6")]
+    [InlineData("2d6+")]            // trailing operator
+    [InlineData("2d6 + ")]
+    [InlineData("\u0662d6")]        // ARABIC-INDIC DIGIT TWO: only ASCII digits are notation
+    [InlineData("1d6+\u0663")]
     public void TryParse_when_dice_notation_is_invalid_fails_with_error_message(string notation)
     {
         var result = Dice.TryParse(notation);
