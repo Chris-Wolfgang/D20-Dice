@@ -10,6 +10,7 @@
     Labels created (existing ones are updated to the canonical colour and description):
     - bug, needs-triage        — applied by the bug-report issue form
     - enhancement, feature-request — applied by the feature-request issue form
+    - migration-help           (lavender) — named by docs/migrations/TEMPLATE-major-version-migration.md for migration problems
     - dependencies             (blue)   — applied automatically by Dependabot to every update PR
     - no-changelog             (yellow) — waives the changelog-fragment PR check for src/ changes with no user-visible effect
     - maintenance              (steel)  — kind label, applied to the per-repo parent Maintenance issue
@@ -95,6 +96,7 @@ $labels = @(
     @{ name = "needs-triage";             color = "ededed"; description = "New bug report awaiting maintainer triage" },
     @{ name = "enhancement";              color = "a2eeef"; description = "New feature or request" },
     @{ name = "feature-request";          color = "0e8a16"; description = "Feature request filed through the issue form" },
+    @{ name = "migration-help";           color = "d4c5f9"; description = "Help migrating across a major version" },
 
     # Dependabot — applies `dependencies` automatically per .github/dependabot.yml
     @{ name = "dependencies";             color = "0366d6"; description = "Pull requests that update a dependency file" },
