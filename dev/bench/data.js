@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796665594839,
+  "lastUpdate": 1796700202296,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -1962,6 +1962,72 @@ window.BENCHMARK_DATA = {
             "value": 2.696557400127252,
             "unit": "ns",
             "range": "± 0.004819018053058102"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c232b8bb5bae81a33c2d96391c93d1cda37b6a2d",
+          "message": "chore(pack): advance PackageValidation baseline to 0.10.0 (#543)\n\nThe release is on nuget.org, so the next release validates its API surface\nagainst what actually shipped.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:21:29-05:00",
+          "tree_id": "d24c504eb527afa0f4793ef1d5732bd4376767c6",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/c232b8bb5bae81a33c2d96391c93d1cda37b6a2d"
+        },
+        "date": 1796700200264,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 4.000478918353717,
+            "unit": "ns",
+            "range": "± 0.10619314879883555"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 3.9669533421595893,
+            "unit": "ns",
+            "range": "± 0.034154499073877034"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 11.203315009673437,
+            "unit": "ns",
+            "range": "± 0.3992498615237888"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 843.3738145828247,
+            "unit": "ns",
+            "range": "± 16.895843546418472"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 130.26576765378317,
+            "unit": "ns",
+            "range": "± 5.749321540247676"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 148.07964166005453,
+            "unit": "ns",
+            "range": "± 3.6802970618523845"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 1.6883070282638073,
+            "unit": "ns",
+            "range": "± 0.05390304010244005"
           }
         ]
       }
