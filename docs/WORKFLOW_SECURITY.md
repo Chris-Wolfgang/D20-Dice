@@ -82,7 +82,7 @@ is the workflow default. The only elevation is `security-events: write` (+ `acti
 
 **Mechanism**: job split — `inspectcode` (checks out and builds PR code, `contents: read` only, hands `inspect.sarif` off as an artifact) and `inspectcode-upload` (checks out the base branch, never PR code, downloads the artifact and is the only job holding `security-events: write`).
 
-Every job that runs the PR's code — `detect-projects`, `inspectcode`, the three test stages, `security-scan` — holds `contents: read` and nothing else, so a PR's MSBuild targets, tests or analyzers can reach neither the repository nor Code Scanning through the job token. `inspectcode-upload` is skipped for fork and Dependabot PRs, whose token cannot write Code Scanning anyway; those PRs still get the InspectCode gate.
+Every job that runs the PR's code — `detect-projects`, `inspectcode`, the five test stages, `security-scan` — holds `contents: read` and nothing else, so a PR's MSBuild targets, tests or analyzers can reach neither the repository nor Code Scanning through the job token. `inspectcode-upload` is skipped for fork and Dependabot PRs, whose token cannot write Code Scanning anyway; those PRs still get the InspectCode gate.
 
 ### 6. Pinned Actions and Audited Workflow Files
 

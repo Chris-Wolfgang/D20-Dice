@@ -1,22 +1,31 @@
-# N. Short title of the decision
+# ADR NNNN — Short decision title
 
-## Status
-
-Proposed | Accepted | Superseded by [ADR-NNNN](NNNN-....md)
+- **Status:** Proposed | Accepted | Superseded by [NNNN](NNNN-slug.md) | Deprecated
+- **Date:** YYYY-MM-DD
+- **Deciders:** who was involved
 
 ## Context
 
-What is the issue or force that motivates this decision? Describe the facts and
-constraints — technical, product, or process — that are driving the choice.
-State the problem, not the solution.
+What problem, constraint or pressure makes this decision necessary? Describe the situation as it is: the technical
+facts, the options on the table and what pulls in different directions. Someone reading this in a year should
+understand why the question came up without digging through PRs.
 
 ## Decision
 
-The change we are making, in active voice: "We will ...". Be specific enough
-that a future reader can tell whether later code still honours it.
+The choice, in one or two sentences of active voice ("We will ..."). Then the reasoning: why this option beat the
+others.
+
+## Alternatives considered
+
+- **Option A.** Why it was rejected.
+- **Option B.** Why it was rejected.
 
 ## Consequences
 
-What becomes easier or harder as a result — the good, the bad, and the neutral.
-Include any follow-up work, risks, or constraints the decision imposes (e.g. a
-test that guards it, or a rule new code must follow).
+What becomes easier, what becomes harder, and what this commits future changes to. Include the downsides; a record
+that lists only upsides is not a record. Note any follow-up work.
+
+---
+
+*Copy this file to `NNNN-kebab-case-title.md` with the next number after the highest one in [`index.md`](index.md),
+and add a row there. See [ADR 0000](0000-record-architecture-decisions.md) for the rules.*

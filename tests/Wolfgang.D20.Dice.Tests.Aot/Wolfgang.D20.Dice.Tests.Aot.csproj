@@ -22,13 +22,8 @@
          only on IsTestProject / Microsoft.NET.Test.Sdk projects. This one is published and
          executed by the canonical aot-smoke.yaml. -->
     <IsTestProject>false</IsTestProject>
-    <!-- Also set by the *.Tests.Aot block in Directory.Build.props. Repeated here because
-         pull-request CI builds with main's Directory.Build.props; drop the duplicates once
-         the block has merged. -->
-    <PublishAot>true</PublishAot>
-    <PublishTrimmed>true</PublishTrimmed>
-    <IsAotCompatible>true</IsAotCompatible>
-    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <!-- PublishAot, PublishTrimmed, IsAotCompatible and TrimmerSingleWarn come from the
+         *.Tests.Aot block in Directory.Build.props. -->
     <!-- GlobalizationTests switch CurrentCulture to real cultures (tr-TR, ar-SA, ...), so ICU is
          required: InvariantGlobalization must stay OFF for this project. -->
     <InvariantGlobalization>false</InvariantGlobalization>
@@ -38,7 +33,7 @@
     <!-- The AOT (source-generated) edition of xUnit.net v3: test discovery, theory data and
          attribute configuration are resolved at build time, so no reflection is needed at run
          time. The plain `xunit.v3` package is reflection-based and cannot run under Native AOT. -->
-    <PackageReference Include="xunit.v3.aot" Version="4.0.3" />
+    <PackageReference Include="xunit.v3.aot" Version="4.0.4" />
   </ItemGroup>
 
   <ItemGroup>

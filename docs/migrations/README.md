@@ -18,9 +18,8 @@ that is exactly the cost this convention exists to avoid.
 **During release prep — same PR as the MAJOR bump**, NOT after. If the
 migration guide isn't ready, the release isn't ready.
 
-The guide's PR base branch is the same one that carries the MAJOR bump
-(typically `vNext` or a per-cycle release branch, per the
-per-repo-release-pilot skill).
+The guide goes in the same PR as the MAJOR bump, against the branch the
+release is cut from (`main` in this repository).
 
 ## File naming
 

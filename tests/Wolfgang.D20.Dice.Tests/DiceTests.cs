@@ -495,6 +495,16 @@ public class DiceTests
 
 
 
+    [Fact]
+    public void Roll_when_total_overflows_throws_OverflowException()
+    {
+        // Every roll of 1d6 is at least 1, so 1d6+int.MaxValue overflows on every call.
+        var dice = new Dice(1, 6, int.MaxValue);
+        Assert.Throws<OverflowException>(() => dice.Roll());
+    }
+
+
+
     // ---- Roll ----
 
     [Fact]
@@ -753,6 +763,9 @@ public class DiceTests
     [InlineData("d6-1", 1, -1, "1d6-1")]
     [InlineData("2d6+1d4+3", 3, 3, "2d6+1d4+3")]
     [InlineData("  2d6 + 1d4 + 3 ", 3, 3, "2d6+1d4+3")]
+    [InlineData("2d6 +3", 2, 3, "2d6+3")]
+    [InlineData("2d6+ 3", 2, 3, "2d6+3")]
+    [InlineData("\t1d20 -\t1\r\n", 1, -1, "1d20-1")]   // any whitespace around terms and operators
     [InlineData("1d4+2d6", 3, 0, "1d4+2d6")]
     [InlineData("2D6", 2, 0, "2d6")]           // the regex accepts [dD]; ToString always emits d
     [InlineData("2D6+1D4", 3, 0, "2d6+1d4")]
@@ -778,6 +791,16 @@ public class DiceTests
     [InlineData("-2147483649d6")]
     [InlineData("2d6++1d4")]
     [InlineData("garbage")]
+    [InlineData("2d6d4")]           // no operator between terms
+    [InlineData("2d6 3")]           // a missing +: must not become 2d63
+    [InlineData("2d6 4d4")]         // must not become 2d64+1d4
+    [InlineData("1 0d6")]           // whitespace inside a number: must not become 10d6
+    [InlineData("2 d6")]            // whitespace inside a term
+    [InlineData("1d 6")]
+    [InlineData("2d6+")]            // trailing operator
+    [InlineData("2d6 + ")]
+    [InlineData("\u0662d6")]        // ARABIC-INDIC DIGIT TWO: only ASCII digits are notation
+    [InlineData("1d6+\u0663")]
     public void TryParse_when_dice_notation_is_invalid_fails_with_error_message(string notation)
     {
         var result = Dice.TryParse(notation);
@@ -882,12 +905,44 @@ public class DiceTests
     [Theory]
     [InlineData("1d6+12345678901234567890")]
     [InlineData("1d6-12345678901234567890")]
+    [InlineData("1d6+2147483648")]   // int.MaxValue + 1
+    [InlineData("1d6-2147483649")]   // int.MinValue - 1
+    [InlineData("-2147483649")]
     public void TryParse_when_modifier_value_is_out_of_int_range_returns_failure(string notation)
     {
         var result = Dice.TryParse(notation);
 
         Assert.True(result.Failed);
         Assert.Equal("Modifier value is out of range.", result.ErrorMessage);
+    }
+
+
+
+    [Theory]
+    [InlineData("1d6-2147483648", int.MinValue)]
+    [InlineData("-2147483648", int.MinValue)]
+    [InlineData("1d6+2147483647", int.MaxValue)]
+    public void TryParse_when_modifier_is_an_int_boundary_returns_new_Dice(string notation, int modifier)
+    {
+        var result = Dice.TryParse(notation);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(modifier, result.Value!.Modifier);
+    }
+
+
+
+    [Theory]
+    [InlineData(int.MinValue)]
+    [InlineData(int.MaxValue)]
+    public void ToString_when_modifier_is_an_int_boundary_round_trips_through_TryParse(int modifier)
+    {
+        var dice = new Dice(1, 6, modifier);
+
+        var result = Dice.TryParse(dice.ToString());
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(dice, result.Value);
     }
 
 
