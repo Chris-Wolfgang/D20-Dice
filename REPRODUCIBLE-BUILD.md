@@ -67,14 +67,21 @@ git clone https://github.com/Chris-Wolfgang/D20-Dice.git
 cd D20-Dice
 git checkout v<version>
 
-# 2. Pack deterministically (CI=true turns on ContinuousIntegrationBuild).
+# 2. Restore and render the third-party notices the release packs at the package root
+#    (release.yaml runs the same script before pack; without it the rebuilt package lacks
+#    THIRD-PARTY-NOTICES.md and the entry-by-entry comparison below reports it missing).
+#    Releases up to v0.10.0 did not ship the file; skip this step for those.
+dotnet restore
+pwsh ./scripts/third-party-notices.ps1
+
+# 3. Pack deterministically (CI=true turns on ContinuousIntegrationBuild).
 CI=true dotnet pack src/Wolfgang.D20.Dice/Wolfgang.D20.Dice.csproj \
   -c Release -p:ContinuousIntegrationBuild=true -p:Deterministic=true -o artifacts
 
-# 3. Hash your locally built assembly (any TFM shown here).
+# 4. Hash your locally built assembly (any TFM shown here).
 sha256sum src/Wolfgang.D20.Dice/bin/Release/net8.0/Wolfgang.D20.Dice.dll
 
-# 4. Download the published package from nuget.org and extract the same assembly to compare.
+# 5. Download the published package from nuget.org and extract the same assembly to compare.
 curl -sSL -o published.nupkg \
   https://www.nuget.org/api/v2/package/Wolfgang.D20.Dice/<version>
 unzip -o published.nupkg -d published

@@ -207,7 +207,7 @@ jobs:
           $outDir = "docfx_project/_site/coverage"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-          # Coverage TREND (T1, #65): ReportGenerator renders a historical line
+          # Coverage TREND (T1): ReportGenerator renders a historical line
           # chart when given a -historydir containing prior snapshots. We persist
           # that history under _site/coverage/history so it deploys to gh-pages,
           # and restore the previously-published snapshots from gh-pages before
@@ -231,11 +231,12 @@ jobs:
           dotnet reportgenerator "-reports:$reports" "-targetdir:$outDir" "-reporttypes:Html;TextSummary" "-historydir:$historyDir"
           Write-Host "Coverage report (with trend) written to $outDir"
 
-          # Coverage BADGE (#283): a shields.io endpoint document next to the
+          # Coverage BADGE: a shields.io endpoint document next to the
           # report. The README badge reads it from
           # <docs site>/versions/latest/coverage/badge.json, so it updates on
           # every release with no gist, PAT or third-party service. Colour
-          # steps follow the CI gate: >= 90 is the src/ threshold.
+          # steps: >= 90 bright green, >= 80 green, >= 70 yellow, else red. They are
+          # not the CI gate, which is CODECOV_MINIMUM (95) in pr.yaml.
           $summary = Get-Content (Join-Path $outDir 'Summary.txt') -Raw
           $m = [regex]::Match($summary, 'Line coverage:\s*([0-9]+(?:\.[0-9]+)?)%')
           if ($m.Success) {

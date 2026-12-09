@@ -64,4 +64,4 @@ was built from this repository and not tampered with:
 > **Not yet author-signed.** The `.nupkg` does not currently carry a NuGet author signature
 > (`nuget verify` / trusted-signers), because that requires a code-signing certificate. NuGet
 > still applies its own repository signature on publish. Author signing is tracked in
-> [#171](https://github.com/Chris-Wolfgang/D20-Dice/issues/171).
+> [#266](https://github.com/Chris-Wolfgang/D20-Dice/issues/266).

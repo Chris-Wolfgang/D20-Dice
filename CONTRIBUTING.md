@@ -49,9 +49,9 @@ You can contribute in several ways:
 
 This project maintains **extremely high code quality standards** through multiple layers of static analysis and automated enforcement.
 
-### The 7 Analyzers
+### The 8 Analyzers
 
-All code is analyzed by these tools during build:
+All code is analyzed by these tools during build (the eighth only on a project with `PublicAPI.*.txt` baseline files):
 
 1. **Microsoft.CodeAnalysis.NetAnalyzers** (Built-in .NET SDK)
    - Correctness, performance, and security rules
@@ -86,6 +86,10 @@ All code is analyzed by these tools during build:
    - Industry-standard code analysis
    - Security vulnerability detection
    - Code smell identification
+
+8. **Microsoft.CodeAnalysis.PublicApiAnalyzers** (only where `PublicAPI.Shipped.txt` exists: `src/Wolfgang.D20.Dice`)
+   - Tracks the public API surface in `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`
+   - A new or changed public member must be added to `PublicAPI.Unshipped.txt` (the IDE's "Add to public API" code fix does it), or the build fails with RS0016 / RS0017
 
 ### Async-First Enforcement
 
@@ -229,6 +233,7 @@ View the complete configuration in [.editorconfig](.editorconfig).
 - Reference related issues in your pull request description.
 - Keep changes focused and atomic - one feature/fix per PR.
 - Update documentation if you change public APIs.
+- A PR that changes anything under `src/` adds one changelog fragment, `changelog/unreleased/<short-change-name>.md` (`type: breaking|feature|fix|docs|internal` on line 1, then one user-facing sentence), or carries the `no-changelog` label. The "Changelog Fragment Check" fails otherwise; see [`changelog/unreleased/README.md`](changelog/unreleased/README.md). Check locally with `pwsh ./scripts/changelog.ps1 check`.
 
 ---
 

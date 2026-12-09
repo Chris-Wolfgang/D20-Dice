@@ -35,6 +35,9 @@ public interface IDice
     /// <summary>
     /// The minimum value that can be rolled with the dice in the collection and the modifier.
     /// </summary>
+    /// <exception cref="System.OverflowException">
+    /// The die count plus <see cref="Modifier"/> is outside the range of <see cref="int"/>.
+    /// </exception>
     int MinValue { get; }
 
 
@@ -42,6 +45,9 @@ public interface IDice
     /// <summary>
     /// The maximum value that can be rolled with the dice in the collection and the modifier.
     /// </summary>
+    /// <exception cref="System.OverflowException">
+    /// The sum of the side counts plus <see cref="Modifier"/> is outside the range of <see cref="int"/>.
+    /// </exception>
     int MaxValue { get; }
 
 
@@ -53,6 +59,10 @@ public interface IDice
     /// The sum of an independent roll of each die in the collection plus <see cref="Modifier"/>.
     /// Always between <see cref="MinValue"/> and <see cref="MaxValue"/> inclusive.
     /// </returns>
+    /// <exception cref="System.OverflowException">
+    /// The total rolled plus <see cref="Modifier"/> is outside the range of <see cref="int"/>; only possible
+    /// when <see cref="MinValue"/> or <see cref="MaxValue"/> is out of range too.
+    /// </exception>
     int Roll();
 
 

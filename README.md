@@ -119,7 +119,7 @@ This library targets:
 
 See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.D20.Dice/) for the authoritative per-TFM compatibility matrix.
 
-**Test matrix.** Every pull request runs the test suite on five legs and all five must pass: Linux x64, Linux ARM64, Windows x64, Windows ARM64 and macOS ARM64. Windows x64 runs every target framework (the only leg with .NET Framework); Linux x64 runs .NET Core 3.1 and .NET 5.0 and later; the three ARM64 legs run .NET 6.0 and later.
+**Test matrix.** Every pull request runs the test suite on five legs and all five must pass: Linux x64, Linux ARM64, Windows x64, Windows ARM64 and macOS ARM64. Windows x64 runs every target framework (the only leg with .NET Framework); Linux x64 runs .NET 5.0 and later; the three ARM64 legs run .NET 6.0 and later.
 
 ## 🔍 Code Quality & Static Analysis
 
@@ -127,7 +127,7 @@ This project is held to the canonical analyzer set used across all `Chris-Wolfga
 
 ### Analyzers in Use
 
-Seven analyzers run unconditionally; the eighth, `PublicApiAnalyzers`, activates on a project that carries the `PublicAPI.*.txt` baseline files (`CONTRIBUTING.md` describes the seven).
+Seven analyzers run unconditionally; the eighth, `PublicApiAnalyzers`, activates on a project that carries the `PublicAPI.*.txt` baseline files (`CONTRIBUTING.md` describes all eight).
 
 1. **Microsoft.CodeAnalysis.NetAnalyzers** — built-in .NET analyzers (correctness and performance)
 2. **Roslynator.Analyzers** — refactoring and code quality
@@ -164,8 +164,7 @@ You do not have to take our word for what is in a published package.
 
 ### Prerequisites
 - [.NET 11.0 SDK](https://dotnet.microsoft.com/download) to build the highest-targeted TFM (`global.json` pins the 11.0 SDK)
-- Building the `net462` target also requires the .NET Framework 4.6.2 reference assemblies / targeting pack (typically installed via Visual Studio's ".NET desktop development" workload on Windows; the SDK alone does not include them, and `net462` builds are Windows-only)
-- The `netstandard2.0`, `net8.0`, `net10.0` and `net11.0` targets build with the .NET 11 SDK alone on any OS
+- Every target, `net462` included, builds with the .NET 11 SDK alone on any OS: the library references `Microsoft.NETFramework.ReferenceAssemblies` for `net462`, so no Visual Studio workload or targeting pack is needed (CI packs `net462` on `ubuntu-latest`). Running the .NET Framework test slots still needs Windows.
 - Optional: [PowerShell Core](https://github.com/PowerShell/PowerShell) for `scripts/format.ps1`
 
 ### Build Steps

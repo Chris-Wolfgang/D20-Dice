@@ -62,7 +62,8 @@
     Applies the safe files and stamps the new template commit; commit the result as a PR.
 .NOTES
     Requires gh (authenticated) and git. Run from the repository root. Remember that workflow and
-    Directory.Build.props changes trip the protected-file guard in pr.yaml and need the admin bypass.
+    Directory.Build.props changes are protected files (.github/workflows/protected-files.yaml): put them
+    in their own PR, which the guard passes as configuration-only.
 #>
 [CmdletBinding()]
 param
