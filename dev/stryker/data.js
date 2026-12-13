@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796537239493,
+  "lastUpdate": 1797142142233,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "Mutation score": [
@@ -264,6 +264,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/4a585111114d32a1b954db168a0ee7889a187ab1"
         },
         "date": 1796537233566,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.D20.Dice.Tests)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "7420875d2112262753bdc3d3fdc2fd5567204ca3",
+          "message": "test(alloc): use d8 dice so the allocation tests pass no redundant default (#570)\n\nnew Die(6) passes Die's default sideCount (6), which InspectCode reports as\nRedundantArgumentDefaultValue (code-scanning 222-225). The file-level ReSharper\ndisable did not keep the alerts closed: they are still open on PR refs\n(refs/pull/549, 554, 559). A d8+d8+d4 pool measures the same Roll / MaxValue\npath, so the arguments are no longer defaults and the disable comment goes.\n\nRefs #535 #536 #537 #538 #539\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T02:33:43Z",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/7420875d2112262753bdc3d3fdc2fd5567204ca3"
+        },
+        "date": 1797142134272,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
