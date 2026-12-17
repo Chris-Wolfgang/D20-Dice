@@ -77,10 +77,11 @@ Ensure the following settings are enabled:
    pwsh ./scripts/changelog.ps1 assemble -Version X.Y.Z
    ```
    Set `<Version>X.Y.Z</Version>` in the `src/` csproj(s) to the same value — `validate-release` fails unless the tag matches a `<Version>` or `<PackageVersion>` found under `src/` — and merge that PR.
-3. Go to the repository's **Releases** page → **Draft a new release**.
-4. Create the tag `vX.Y.Z` targeting `main`, add a title and the release notes (the new CHANGELOG section is a good body).
-5. For a test run, tick **Set as a pre-release**. The tag still has to match the csproj: set `<Version>0.0.1-test</Version>` and tag `v0.0.1-test`, or the run stops at the version check.
-6. Click **Publish release**. The workflow triggers on `release: published`.
+3. Push the tag. `release.yaml` triggers on `push: tags: ['v*']`, attaches the assets to a draft release, and only then publishes it, so the release is complete before it becomes immutable. Either:
+   - **CLI:** `git tag vX.Y.Z origin/main` then `git push origin vX.Y.Z`. The workflow creates the draft with generated notes.
+   - **UI notes first:** on the **Releases** page choose **Draft a new release**, enter the tag `vX.Y.Z` targeting `main`, write the title and notes (the new CHANGELOG section is a good body), and click **Save draft** — *not* **Publish release**. Then push the tag as above; the workflow reuses your draft and appends the generated notes.
+4. Do **not** click **Publish release** in the UI. A release published (or created) from the UI fails the first step of `validate-release` by design: an immutable release cannot take assets after it is published.
+5. For a test run, use a prerelease tag. The tag still has to match the csproj: set `<Version>0.0.1-test</Version>` and tag `v0.0.1-test`, or the run stops at the version check. A tag containing `-` is published as a prerelease and never marked latest.
 
 ### Expected Workflow Behavior
 
@@ -104,13 +105,13 @@ Ensure the following settings are enabled:
 
 5. **trigger-docs** — calls `docfx.yaml` to build and deploy the versioned docs to `gh-pages`
 
-6. **update-release-artifacts** — attaches the `.nupkg` / `.snupkg` / `.bom.json` files and the zipped coverage report to the GitHub Release with `gh release upload`
+6. **update-release-artifacts** — attaches the `.nupkg` / `.snupkg` / `.bom.json` files, `SHA256SUMS.txt`, `BUILD-MANIFEST.txt`, the reproducible-build manifest and the zipped coverage report to the draft release (reusing a saved UI draft or creating one), then publishes it and reports whether it is immutable
 
 ### Monitoring the Workflow
 
 - **Actions tab:** shows workflow progress in real time
 - **Artifacts:** each job uploads artifacts (coverage report, packages)
-- **Releases:** the assets appear on the release page after `update-release-artifacts`
+- **Releases:** the assets are attached to the draft release by `update-release-artifacts`, which then publishes it
 - **NuGet.org:** the package is visible immediately; the CDN used by `dotnet restore` can lag by minutes to half an hour
 - **Docs:** run `pwsh ./scripts/Validate-DocsDeploy.ps1` after the deploy to check the `gh-pages` structure
 
@@ -124,7 +125,7 @@ Ensure the following settings are enabled:
 1. Confirm a trusted-publishing policy exists on NuGet.org for this owner, repository and `release.yaml` (an environment set on the policy that the workflow does not use will also fail the match)
 2. Confirm the `user:` input of the `NuGet login` step is the NuGet.org account that owns the policy
 3. Confirm the job still declares `id-token: write`
-4. Re-run the workflow from the Actions tab (do not re-publish the release)
+4. Re-run the workflow from the Actions tab (do not re-push the tag or publish the release from the UI)
 
 ### Tag Does Not Match csproj Version
 
@@ -140,7 +141,7 @@ Ensure the following settings are enabled:
 1. Check the test logs for framework-specific issues
 2. Fix compatibility issues in your code
 3. Test locally: `dotnet test --framework net462`
-4. Push the fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Push the fix, then delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
 
 ### Coverage Below the Gate
 
@@ -150,7 +151,7 @@ Ensure the following settings are enabled:
 1. Review the `CoverageReport/Summary.txt` artifact — the gate is 95 % line coverage per assembly (the PR workflow additionally holds test assemblies to 100 %)
 2. Add tests for the uncovered paths, or delete unreachable test helpers
 3. Ensure tests actually run on every framework — a framework with zero tests fails on its own
-4. Push the fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Push the fix, then delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
 
 ### Smoke Test Fails to Install a Package
 
@@ -160,17 +161,17 @@ Ensure the following settings are enabled:
 1. Check the package dependencies in the `.csproj`
 2. Verify framework compatibility in `<TargetFrameworks>`
 3. Test locally: `dotnet pack`, then install the result into a scratch project
-4. Fix the packaging issue and re-publish the release (or re-run the workflow from the Actions tab)
+4. Fix the packaging issue and delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
 
 ### Assets Not Attached to the Release
 
 **Problem:** `update-release-artifacts` fails uploading to the release.
 
-**Solution:** A release marked **immutable** rejects asset uploads after it is published. Leave the immutable option off for now; the canonical draft-then-publish flow for immutable releases is tracked in repo-template#340.
+**Solution:** The job only uploads to a *draft*. If it fails with "already published", the release was published before the workflow attached the assets (for example from the UI); an immutable release cannot take assets after that. Delete the release and the tag, then push the tag again. Turn on **Immutable releases** (Settings → General → Releases) so the publish step reports the release as immutable.
 
 ## Production Release Checklist
 
-Before publishing a production GitHub Release (for example `v1.0.0`):
+Before pushing a production release tag (for example `v1.0.0`):
 
 - [ ] All PRs merged to `main`; `pr.yaml` green on the last one
 - [ ] Every `src/` change since the last release has a changelog fragment (or the `no-changelog` label)
@@ -182,14 +183,14 @@ Before publishing a production GitHub Release (for example `v1.0.0`):
 **After the workflow completes:**
 - [ ] Verify the packages appear on NuGet.org and restore into a clean project
 - [ ] Verify the docs deployed: `pwsh ./scripts/Validate-DocsDeploy.ps1`
-- [ ] Verify the assets are attached to the release
+- [ ] Verify the release is published with every asset attached and `isImmutable: true` (`gh release view vX.Y.Z --json isImmutable,assets`)
 - [ ] Bump `PackageValidationBaselineVersion` in `src/Wolfgang.D20.Dice/Wolfgang.D20.Dice.csproj` to the new version in a follow-up PR once the package is on the CDN (ADR-0006)
 
 ## Workflow Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  Trigger: Published GitHub Release                           │
+│  Trigger: push of a v* tag                                   │
 └──────────────────────────────────────────────────────────────┘
                             │
                             ▼
@@ -226,8 +227,9 @@ Before publishing a production GitHub Release (for example `v1.0.0`):
                             ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  update-release-artifacts                                    │
-│  • gh release upload: *.nupkg, *.snupkg, *.bom.json,         │
-│    release-coverage.zip                                      │
+│  • upload to a draft release: *.nupkg, *.snupkg, *.bom.json, │
+│    SHA256SUMS, BUILD-MANIFEST, release-coverage.zip          │
+│  • publish the draft, report isImmutable                     │
 └──────────────────────────────────────────────────────────────┘
 ```
 

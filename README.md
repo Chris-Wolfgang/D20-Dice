@@ -215,7 +215,7 @@ dotnet docfx metadata   # Extract API metadata from src/ into docfx_project/api/
 dotnet docfx build      # Build the HTML site into docfx_project/_site/
 ```
 
-`.github/workflows/docfx.yaml` builds and deploys the versioned site to GitHub Pages; `release.yaml` calls it for every published release, and it can be run on demand from the Actions tab.
+`.github/workflows/docfx.yaml` builds and deploys the versioned site to GitHub Pages; `release.yaml` calls it for every `v*` tag push, and it can be run on demand from the Actions tab.
 
 **Local Preview:**
 ```bash

@@ -27,7 +27,7 @@ Responsible disclosure of security vulnerabilities helps protect our entire comm
 Facts a maintainer would need at 2am if the release identity is compromised. Generic incident-response steps (rotating credentials, revoking OAuth apps, publishing advisories, unlisting NuGet packages) are not duplicated here — GitHub's and NuGet's own docs update faster than a checked-in runbook. The fleet-canonical full runbook is tracked at [Chris-Wolfgang/repo-template#430](https://github.com/Chris-Wolfgang/repo-template/issues/430).
 
 - **Release path**: OIDC / NuGet **Trusted Publishing** via `NuGet/login@v1` in
-  `.github/workflows/release.yaml` (triggered on `release: published`). The workflow mints an
+  `.github/workflows/release.yaml` (triggered by pushing a `v*` tag). The workflow mints an
   ephemeral push token per run via OIDC — the release path does **not** depend on a long-lived
   `NUGET_API_KEY` in GitHub secrets or on the NuGet account. During an incident, check the NuGet
   account for any long-lived API keys anyway (they can be created outside CI) and delete anything
