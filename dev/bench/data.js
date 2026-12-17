@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796773018306,
+  "lastUpdate": 1797531142814,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -2160,6 +2160,72 @@ window.BENCHMARK_DATA = {
             "value": 2.5284446043272815,
             "unit": "ns",
             "range": "± 0.047715515589997294"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "64c96d158feeb2fb6b563fb87a6ea701b4583674",
+          "message": "Release v0.11.0 — stricter TryParse, TryPattern 0.6.0 (#594)\n\n* release: v0.11.0\n\nMinor bump from 0.10.0: the package now pulls in Wolfgang.TryPattern 0.6.0 (source-breaking in\nTry.RunAsync, new API), and Dice.TryParse rejects notation it used to misread. Assembles the 5\nchangelog fragments into CHANGELOG.md [0.11.0] and sets <Version> to 0.11.0. AssemblyVersion\n(1.0.0.0) and PackageValidationBaselineVersion (0.10.0) are unchanged; PublicAPI.Unshipped.txt\nis empty.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-trigger checks so the Changelog Fragment Check reads the no-changelog label\n\nA re-run reuses the original pull_request payload, which had no labels.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T13:08:10-05:00",
+          "tree_id": "be0ddc161ff075c92661f20169d7db3cc1270591",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/64c96d158feeb2fb6b563fb87a6ea701b4583674"
+        },
+        "date": 1797531139810,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 8.371438324451447,
+            "unit": "ns",
+            "range": "± 0.04182047444786183"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 7.1443634281555815,
+            "unit": "ns",
+            "range": "± 0.08110399933814122"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 19.003347545862198,
+            "unit": "ns",
+            "range": "± 0.06663084867539842"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 1277.4337514241536,
+            "unit": "ns",
+            "range": "± 33.199673008062"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 196.86122941970825,
+            "unit": "ns",
+            "range": "± 3.4205639871881184"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 261.7610390981038,
+            "unit": "ns",
+            "range": "± 4.451825588217845"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 3.0159550309181213,
+            "unit": "ns",
+            "range": "± 0.03435465861711282"
           }
         ]
       }
