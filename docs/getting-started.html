@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/docfx_project/docs/getting-started.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -76,11 +82,10 @@
 <p>This guide will help you quickly get up and running with Wolfgang.D20.Dice.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li>The .NET 10.0 SDK is required to build the highest TFM.</li>
-<li>Building the <code>net462</code> target additionally requires the .NET Framework 4.6.2 reference assemblies / targeting pack (typically installed via Visual Studio's &quot;.NET desktop development&quot; workload on Windows; the SDK alone does not include them, and <code>net462</code> builds are Windows-only).</li>
-<li>The <code>netstandard2.0</code> and <code>net8.0</code> targets build with the .NET 10 SDK alone on any OS.</li>
+<li>The .NET 11.0 SDK is required to build the highest TFM; <code>global.json</code> pins it.</li>
+<li>Every target, <code>net462</code> included, builds with that SDK alone on any OS: the library references <code>Microsoft.NETFramework.ReferenceAssemblies</code> for <code>net462</code>, so no Visual Studio workload or targeting pack is needed.</li>
 </ul>
-<p>The library ships against <code>net462</code>, <code>netstandard2.0</code>, <code>net8.0</code>, and <code>net10.0</code>.</p>
+<p>The library ships against <code>net462</code>, <code>netstandard2.0</code>, <code>net8.0</code>, <code>net10.0</code>, and <code>net11.0</code>.</p>
 <h2 id="installation">Installation</h2>
 <h3 id="via-nuget-package-manager">Via NuGet Package Manager</h3>
 <pre><code class="lang-bash">dotnet add package Wolfgang.D20.Dice
@@ -117,7 +122,7 @@ if (parseResult.Succeeded)
 </ul>
 <h2 id="common-issues">Common Issues</h2>
 <h3 id="parsing-fails-for-valid-looking-notation">Parsing fails for valid-looking notation</h3>
-<p><code>Dice.TryParse</code> accepts any number of dice terms (<code>XdY</code>, where X is optional and defaults to 1, and <code>d</code> or <code>D</code>) and flat modifiers (<code>+Z</code> / <code>-Z</code>) in any order, ignoring whitespace: <code>2d6+1d4+3</code>, <code>d20-1</code>, <code>2D6</code> and a modifier-only <code>+3</code> all parse. A negative dice term (<code>-1d6</code>) is rejected, the die count must be at least 1, the side count at least 2, and the dice in the whole notation may not exceed <code>Dice.MaxDieCount</code> (10,000). Check <code>result.ErrorMessage</code> for the reason a parse failed.</p>
+<p><code>Dice.TryParse</code> accepts any number of dice terms (<code>XdY</code>, where X is optional and defaults to 1, and <code>d</code> or <code>D</code>) and flat modifiers (<code>+Z</code> / <code>-Z</code>) in any order: <code>2d6+1d4+3</code>, <code>d20-1</code>, <code>2D6</code> and a modifier-only <code>+3</code> all parse. Every term after the first needs a <code>+</code> or <code>-</code>, and whitespace is allowed around terms and operators (<code>2d6 + 3</code>) but not inside one, so <code>2d6 3</code>, <code>2d6d4</code> and <code>2 d6</code> are rejected rather than read as something else. A negative dice term (<code>-1d6</code>) is rejected, the die count must be at least 1, the side count at least 2, and the dice in the whole notation may not exceed <code>Dice.MaxDieCount</code> (10,000). Check <code>result.ErrorMessage</code> for the reason a parse failed.</p>
 <h3 id="modifier-can-be-negative">Modifier can be negative</h3>
 <p>A negative modifier is valid — <code>new Dice(1, 20, -2)</code> creates <code>1d20-2</code>. The <code>MinValue</code> property accounts for the modifier, so it may be less than 1.</p>
 <h2 id="additional-resources">Additional Resources</h2>
@@ -130,7 +135,7 @@ if (parseResult.Succeeded)
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

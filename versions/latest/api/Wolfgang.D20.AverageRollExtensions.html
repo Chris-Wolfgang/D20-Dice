@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/new/v0.10.0/apiSpec/new?filename=Wolfgang_D20_AverageRollExtensions.md&amp;value=---%0Auid%3A%20Wolfgang.D20.AverageRollExtensions%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/D20-Dice/new/v0.11.0/apiSpec/new?filename=Wolfgang_D20_AverageRollExtensions.md&amp;value=---%0Auid%3A%20Wolfgang.D20.AverageRollExtensions%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,7 +81,8 @@
 
 
   <h1 id="Wolfgang_D20_AverageRollExtensions" data-uid="Wolfgang.D20.AverageRollExtensions" class="text-break">
-Class AverageRollExtensions  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L14"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class AverageRollExtensions</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L14"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -145,11 +152,11 @@ successful save is conventionally rounded down.</p>
 </h2>
 
 
-  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedDown_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedDown*"></a>
+  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedDown_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedDown*" data-overload></a>
 
   <h3 id="Wolfgang_D20_AverageRollExtensions_AverageRoundedDown_Wolfgang_D20_IDice_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedDown(Wolfgang.D20.IDice)">
-  AverageRoundedDown(IDice)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L105"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AverageRoundedDown(IDice)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L113"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the average roll of the dice, including the modifier, rounded down to the nearest whole number.</p>
@@ -190,15 +197,19 @@ int half = new Dice(2, 6).AverageRoundedDown() / 2; // 3</code></pre>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
     <dd><p><code class="paramref">dice</code> is null.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.overflowexception">OverflowException</a></dt>
+    <dd><p><a class="xref" href="Wolfgang.D20.IDice.html#Wolfgang_D20_IDice_MinValue">MinValue</a> or <a class="xref" href="Wolfgang.D20.IDice.html#Wolfgang_D20_IDice_MaxValue">MaxValue</a> throws it: the pool's range, modifier
+included, is outside the range of <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>.</p>
+</dd>
   </dl>
 
 
 
-  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedDown_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedDown*"></a>
+  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedDown_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedDown*" data-overload></a>
 
   <h3 id="Wolfgang_D20_AverageRollExtensions_AverageRoundedDown_Wolfgang_D20_IDie_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedDown(Wolfgang.D20.IDie)">
-  AverageRoundedDown(IDie)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L79"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AverageRoundedDown(IDie)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L83"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the average roll of the die, rounded down to the nearest whole number.</p>
@@ -242,11 +253,11 @@ int half = new Dice(2, 6).AverageRoundedDown() / 2; // 3</code></pre>
 
 
 
-  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedUp_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedUp*"></a>
+  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedUp_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedUp*" data-overload></a>
 
   <h3 id="Wolfgang_D20_AverageRollExtensions_AverageRoundedUp_Wolfgang_D20_IDice_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedUp(Wolfgang.D20.IDice)">
-  AverageRoundedUp(IDice)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L54"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AverageRoundedUp(IDice)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L58"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the average roll of the dice, including the modifier, rounded up to the nearest whole number.</p>
@@ -286,15 +297,19 @@ int half = new Dice(2, 6).AverageRoundedDown() / 2; // 3</code></pre>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
     <dd><p><code class="paramref">dice</code> is null.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.overflowexception">OverflowException</a></dt>
+    <dd><p><a class="xref" href="Wolfgang.D20.IDice.html#Wolfgang_D20_IDice_MinValue">MinValue</a> or <a class="xref" href="Wolfgang.D20.IDice.html#Wolfgang_D20_IDice_MaxValue">MaxValue</a> throws it: the pool's range, modifier
+included, is outside the range of <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>.</p>
+</dd>
   </dl>
 
 
 
-  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedUp_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedUp*"></a>
+  <a id="Wolfgang_D20_AverageRollExtensions_AverageRoundedUp_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedUp*" data-overload></a>
 
   <h3 id="Wolfgang_D20_AverageRollExtensions_AverageRoundedUp_Wolfgang_D20_IDie_" data-uid="Wolfgang.D20.AverageRollExtensions.AverageRoundedUp(Wolfgang.D20.IDie)">
-  AverageRoundedUp(IDie)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L29"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AverageRoundedUp(IDie)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L29"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the average roll of the die, rounded up to the nearest whole number.</p>
@@ -342,7 +357,7 @@ int half = new Dice(2, 6).AverageRoundedDown() / 2; // 3</code></pre>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.10.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L14" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/v0.11.0/src/Wolfgang.D20.Dice/AverageRollExtensions.cs/#L14" class="edit-link">Edit this page</a>
         </div>
 
 
