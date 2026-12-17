@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-17
+
+### Fixed
+
+- `Dice.TryParse` accepts a modifier of `-2147483648` (`int.MinValue`), so `ToString()` of a pool with that modifier parses back, as ADR-0004 promises. (#554)
+- `Dice.TryParse` rejects notation it used to misread: terms with no operator between them (`2d6d4`, `2d6 3`, which parsed as `2d63`), whitespace inside a term or number (`2 d6`, `1 0d6`), and non-ASCII digits (now a format error instead of an "out of range" message). Whitespace around terms and operators (`2d6 + 3`) is still accepted. (#555)
+
+### Documentation
+
+- The XML docs of `Dice.MinValue`, `Dice.MaxValue`, `Dice.Roll()`, the matching `IDice` members and the `IDice` `AverageRoundedUp` / `AverageRoundedDown` extensions now state that they throw `OverflowException` when the pool's range, modifier included, leaves the `int` range. (#553)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 0.10.0 now that the release is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#543)
+- The package now depends on `Wolfgang.TryPattern` 0.6.0 (was 0.5.0), so apps that reference this package move to TryPattern 0.6.0 too. That release has a source-level breaking change in `Try.RunAsync` (see its changelog); `Dice.TryParse`'s `Result<Dice?>` is unchanged. (#572)
+
 ## [0.10.0] - 2026-12-07
 
 MINOR (0.x line): includes one breaking change, the 10,000-die pool cap
