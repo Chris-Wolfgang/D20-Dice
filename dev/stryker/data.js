@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797142142233,
+  "lastUpdate": 1797753663689,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "Mutation score": [
@@ -291,6 +291,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/7420875d2112262753bdc3d3fdc2fd5567204ca3"
         },
         "date": 1797142134272,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.D20.Dice.Tests)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "4743989d70fc344ead8424c8e3ec6ddbce786107",
+          "message": "build: PackageValidation baseline 0.10.0 -> 0.11.0 (#596)\n\n0.11.0 is on the NuGet flatcontainer index, so the next release validates its API surface against what actually shipped.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T21:36:42Z",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/4743989d70fc344ead8424c8e3ec6ddbce786107"
+        },
+        "date": 1797753656221,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
