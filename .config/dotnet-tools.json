@@ -17,14 +17,14 @@
       "rollForward": true
     },
     "jetbrains.resharper.globaltools": {
-      "version": "2026.3.2",
+      "version": "2026.3.2.1",
       "commands": [
         "jb"
       ],
       "rollForward": true
     },
     "dotnet-reportgenerator-globaltool": {
-      "version": "5.6.3",
+      "version": "5.6.5",
       "commands": [
         "reportgenerator"
       ],
