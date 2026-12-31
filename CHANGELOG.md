@@ -330,7 +330,8 @@ runtime behavior change vs v0.5.0.
 Releases before 0.5.1 (`v0.1.0` through `v0.5.0`, July 2025 to May 2026) predate this file;
 their notes are on the [GitHub Releases page](https://github.com/Chris-Wolfgang/D20-Dice/releases).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.7.2...v0.8.0
