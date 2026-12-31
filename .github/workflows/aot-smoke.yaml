@@ -4,7 +4,8 @@
 # Publishes EVERY project under src/ or tests/ whose MSBuild-evaluated PublishAot is true (a
 # library's tests/<PackageId>.Tests.Aot suite, any AOT app) as a native binary and runs it.
 # Any publish error, any trim/AOT (IL2xxx/IL3xxx) warning - warnings are errors in Release
-# through Directory.Build.props - or a non-zero exit of a binary fails the job. Zero matches
+# through Directory.Build.props - or a non-zero exit of a binary fails the job; so does a
+# *.Tests.Aot binary (the xUnit v3 runner) that reports no test run. Zero matches
 # pass with a notice, so the file ships unchanged to every repository (repo-template itself has
 # no project). No per-repo values: PublishAot is the discovery signal.
 #
@@ -137,13 +138,36 @@ jobs:
               continue
             fi
             echo "== run $bin =="
-            if "$bin" < /dev/null; then
-              echo "$proj: native binary exited 0 on $RID."
-            else
-              rc=$?
+            log="$out.run.log"
+            # PIPESTATUS, not the pipeline status: the exit code must be the binary's, not tee's.
+            set +e
+            "$bin" < /dev/null 2>&1 | tee "$log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -ne 0 ]; then
               echo "::error file=$proj::Native binary exited $rc on $RID"
               failed=1
+              continue
             fi
+            echo "$proj: native binary exited 0 on $RID."
+            # A *.Tests.Aot binary is the xUnit v3 runner, which prints "Total: 0" and exits 0
+            # when it discovers no tests (observed with xunit.v3.aot 4.0.4), so exit code 0 alone
+            # can pass having run nothing. Require its summary line ("<assembly>  Total: N, ...")
+            # with N > 0. No parseable summary fails too: a format change must not pass the gate.
+            case "$name" in
+              *.Tests.Aot)
+                total=$(sed -nE 's/\x1b\[[0-9;]*[A-Za-z]//g; s/\r$//; s/^.*[[:space:]]Total: ([0-9]+)(,.*)?$/\1/p' "$log" | tail -n 1)
+                if [ -z "$total" ]; then
+                  echo "::error file=$proj::No xUnit summary line (Total: N) in the output of $name on $RID"
+                  failed=1
+                elif [ "$total" -eq 0 ]; then
+                  echo "::error file=$proj::$name ran zero tests on $RID"
+                  failed=1
+                else
+                  echo "$proj: $total tests ran on $RID."
+                fi
+                ;;
+            esac
           done < "$RUNNER_TEMP/aot-projects.txt"
           exit "$failed"
 
@@ -240,12 +264,35 @@ jobs:
               continue
             fi
             echo "== run $bin =="
-            if "$bin" < /dev/null; then
-              echo "$proj: native binary exited 0 on $RID."
-            else
-              rc=$?
+            log="$out.run.log"
+            # PIPESTATUS, not the pipeline status: the exit code must be the binary's, not tee's.
+            set +e
+            "$bin" < /dev/null 2>&1 | tee "$log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -ne 0 ]; then
               echo "::error file=$proj::Native binary exited $rc on $RID"
               failed=1
+              continue
             fi
+            echo "$proj: native binary exited 0 on $RID."
+            # A *.Tests.Aot binary is the xUnit v3 runner, which prints "Total: 0" and exits 0
+            # when it discovers no tests (observed with xunit.v3.aot 4.0.4), so exit code 0 alone
+            # can pass having run nothing. Require its summary line ("<assembly>  Total: N, ...")
+            # with N > 0. No parseable summary fails too: a format change must not pass the gate.
+            case "$name" in
+              *.Tests.Aot)
+                total=$(sed -nE 's/\x1b\[[0-9;]*[A-Za-z]//g; s/\r$//; s/^.*[[:space:]]Total: ([0-9]+)(,.*)?$/\1/p' "$log" | tail -n 1)
+                if [ -z "$total" ]; then
+                  echo "::error file=$proj::No xUnit summary line (Total: N) in the output of $name on $RID"
+                  failed=1
+                elif [ "$total" -eq 0 ]; then
+                  echo "::error file=$proj::$name ran zero tests on $RID"
+                  failed=1
+                else
+                  echo "$proj: $total tests ran on $RID."
+                fi
+                ;;
+            esac
           done < "$RUNNER_TEMP/aot-projects.txt"
           exit "$failed"
