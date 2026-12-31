@@ -404,8 +404,19 @@ if (-not $SkipSecurity) {
         # fails, whatever its severity; a false positive is excluded as narrowly as it can be -
         # by rule id, by glob, or inline on the line - never by lowering the bar. These exclusions
         # MUST stay in step with pr.yaml, or a local run disagrees with CI.
-        $findings = @($results -split "`n" | Where-Object { $_ -match '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+' })
-        if ($findings.Count -gt 0) {
+        $findingPattern = '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+'
+        $lines = @("$results" -split "`r?`n")
+        $findings = @($lines | Where-Object { $_ -match $findingPattern })
+        # Any other non-blank line, apart from the guidance footer DevSkim prints after its
+        # findings, means the report is not in the shape this gate parses, so findings could be
+        # present and uncounted. That fails too (as in pr.yaml), instead of reading as "no findings".
+        $unrecognised = @($lines | Where-Object { $_ -notmatch $findingPattern -and $_ -notmatch '^\s*$' -and $_ -notmatch '^For guidance on reported issues visit ' })
+        if ($unrecognised.Count -gt 0) {
+            Write-Host $results
+            Write-Fail "devskim-results.txt has $($unrecognised.Count) line(s) this gate cannot parse, so its findings cannot be counted; update the finding pattern here and in pr.yaml"
+            $failed += "DevSkim"
+        }
+        elseif ($findings.Count -gt 0) {
             Write-Host $results
             Write-Fail "DevSkim reported $($findings.Count) finding(s) - every finding fails this gate"
             $failed += "DevSkim"
@@ -416,7 +427,10 @@ if (-not $SkipSecurity) {
         Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
     else {
-        Write-Pass "No security issues found"
+        # DevSkim writes the report even when it finds nothing (an empty file), so a missing
+        # file after a successful run means nothing was checked.
+        Write-Fail "DevSkim exited 0 but wrote no devskim-results.txt, so nothing was checked"
+        $failed += "DevSkim"
     }
 }
 
