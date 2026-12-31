@@ -851,7 +851,7 @@ public class DiceTests
         // to try every way of splitting forty a's between them, far more work than a one-millisecond
         // timeout allows on any runtime. (A plain "(a+)+$" is not enough: .NET 5 rejects it without
         // backtracking.)
-        var slowRegex = new Regex(@"\G(.*a){25}$", RegexOptions.None, TimeSpan.FromMilliseconds(1));
+        var slowRegex = new Regex(@"\G(?:.*a){25}$", RegexOptions.None, TimeSpan.FromMilliseconds(1));
 
         var result = Dice.TryParseWith(new string('a', 40) + "!", slowRegex);
 
