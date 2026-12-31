@@ -4,7 +4,7 @@ This guide explains how to configure a repository to use the standard `release.y
 
 ## Overview
 
-The release workflow triggers when you **publish a GitHub Release** and implements a comprehensive validation and automatic deployment process that:
+The release workflow triggers when you **push a `v*` tag** and implements a comprehensive validation and automatic deployment process that:
 - ✅ Checks the release tag matches a `<Version>` (or `<PackageVersion>`) declared in `src/`
 - ✅ Tests all target frameworks per test project on Windows
 - ✅ Enforces the 95 % line-coverage gate (`CODECOV_MINIMUM`)
@@ -47,7 +47,7 @@ Ensure the following settings are enabled:
 - ✅ **Require a pull request before merging**
   - **Single developer repos:** 0 approvals (default)
   - **Multi-developer repos:** 1+ approvals (recommended)
-- ✅ **Require status checks to pass before merging**, with these contexts (the `Protect main branch` ruleset as of 2026-10-22):
+- ✅ **Require status checks to pass before merging**, with these contexts (the `Protect main branch` ruleset as of 2026-12-31):
   - "Protected Files Guard"
   - "Detect .NET Projects"
   - "Secrets Scan (gitleaks)"
@@ -55,6 +55,8 @@ Ensure the following settings are enabled:
   - "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate"
   - "Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)"
   - "Stage 3: macOS Tests (.NET 6.0-10.0)"
+  - "Stage 4: Linux ARM64 Tests"
+  - "Stage 5: Windows ARM64 Tests"
   - "Security Scan (DevSkim)"
   - "Security Scan (CodeQL) (csharp)"
   - "License audit"
@@ -131,7 +133,7 @@ Ensure the following settings are enabled:
 
 **Problem:** `validate-release` fails at "Validate release tag matches csproj version".
 
-**Solution:** The tag (`v1.2.3`, leading `v` optional) must equal a `<Version>` or `<PackageVersion>` declared in a `src/` csproj. Fix the csproj (or the tag), merge, delete the release and the tag, and publish again.
+**Solution:** The tag (`v1.2.3`, leading `v` optional) must equal a `<Version>` or `<PackageVersion>` declared in a `src/` csproj. Fix the csproj (or the tag), merge, delete the draft release and the tag, then push the tag again on the fixed commit.
 
 ### Tests Fail on a Specific Framework
 
