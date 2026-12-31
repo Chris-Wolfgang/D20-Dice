@@ -231,6 +231,22 @@ function Invoke-Assemble
 
     $block = @($section -split "`n") + @('')
     $lines.InsertRange($insertAt, [string[]]$block)
+
+    # Keep the reference links at the foot of the file current: [Unreleased] now compares from the
+    # new tag, and the new version gets its own compare link from the tag [Unreleased] used before.
+    $footer = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^\[Unreleased\]:\s*(?<repo>\S+)/compare/(?<prev>\S+)\.\.\.HEAD\s*$') { $footer = $i; break } }
+    if ($footer -lt 0)
+    {
+        Write-Warning "no '[Unreleased]: <repo>/compare/<tag>...HEAD' link in $ChangelogPath; add the [$Version] link by hand"
+    }
+    else
+    {
+        $repoUrl = $Matches['repo']
+        $previousTag = $Matches['prev']
+        $lines[$footer] = "[Unreleased]: $repoUrl/compare/v$Version...HEAD"
+        $lines.Insert($footer + 1, "[$Version]: $repoUrl/compare/$previousTag...v$Version")
+    }
     Set-Content -Path $ChangelogPath -Value ($lines -join "`n") -NoNewline
     Add-Content -Path $ChangelogPath -Value ''
 
