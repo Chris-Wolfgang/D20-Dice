@@ -1,5 +1,14 @@
 version: 2
 updates:
+  # One nuget entry for the whole repository. From "/" Dependabot finds D20.Dice.sln and,
+  # through it, every project under src/, tests/, benchmarks/ and examples/, plus
+  # Directory.Build.props and .config/dotnet-tools.json. Separate /src, /tests and
+  # /benchmarks entries each resolved those same root files and opened duplicate PRs.
+  #
+  # A dependency joins the first group whose pattern matches it, so the specific groups
+  # come first and the catch-all last. The groups split the weekly update by role, so a
+  # tool or analyzer bump is not reviewed in the same PR as a change to what the package
+  # ships with.
   - package-ecosystem: "nuget"
     directory: "/"
     schedule:
@@ -8,40 +17,40 @@ updates:
     labels:
       - "dependencies"
     groups:
-      dotnet-dependencies:
+      # Local tools in .config/dotnet-tools.json.
+      dotnet-dependencies-tools:
         patterns:
-          - "*"
-  - package-ecosystem: "nuget"
-    directory: "/src"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-    groups:
-      dotnet-dependencies-src:
+          - "cyclonedx"
+          - "docfx"
+          - "dotnet-reportgenerator-globaltool"
+          - "dotnet-stryker"
+          - "jetbrains.resharper.globaltools"
+          - "microsoft.cst.devskim.cli"
+          - "nuget-license"
+          - "sourcelink"
+      # Analyzers referenced from Directory.Build.props.
+      dotnet-dependencies-analyzers:
         patterns:
-          - "*"
-  - package-ecosystem: "nuget"
-    directory: "/tests"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-    groups:
+          - "AsyncFixer"
+          - "Meziantou.Analyzer"
+          - "Microsoft.CodeAnalysis.*"
+          - "Microsoft.VisualStudio.Threading.Analyzers"
+          - "Roslynator.*"
+          - "SonarAnalyzer.*"
       dotnet-dependencies-tests:
         patterns:
-          - "*"
-  - package-ecosystem: "nuget"
-    directory: "/benchmarks"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-    groups:
+          - "coverlet.*"
+          - "CsCheck"
+          - "Microsoft.NET.Test.Sdk"
+          - "Verify.*"
+          - "xunit"
+          - "xunit.*"
       dotnet-dependencies-benchmarks:
+        patterns:
+          - "BenchmarkDotNet"
+          - "BenchmarkDotNet.*"
+      # Everything else, which today is what the library itself references.
+      dotnet-dependencies:
         patterns:
           - "*"
 
