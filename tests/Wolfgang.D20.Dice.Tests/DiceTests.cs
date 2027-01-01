@@ -1008,6 +1008,34 @@ public class DiceTests
 
 
 
+    [Theory]
+    [InlineData("1d6+2147483647+1-5", 2147483643)]
+    [InlineData("1d6-5+2147483647+1", 2147483643)]
+    [InlineData("1d6-2147483648-1+5", -2147483644)]
+    [InlineData("+2147483647+2147483647-2147483647", int.MaxValue)]
+    public void TryParse_accepts_an_in_range_modifier_total_whatever_the_order_of_its_terms(string notation, int modifier)
+    {
+        var result = Dice.TryParse(notation);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(modifier, result.Value!.Modifier);
+    }
+
+
+
+    [Theory]
+    [InlineData("1d6-2147483648-1")]
+    [InlineData("1d6+5+2147483647-4")]
+    public void TryParse_when_the_modifier_total_is_out_of_range_returns_failure_whatever_the_order_of_its_terms(string notation)
+    {
+        var result = Dice.TryParse(notation);
+
+        Assert.True(result.Failed);
+        Assert.Equal("Modifier value is out of range.", result.ErrorMessage);
+    }
+
+
+
     [Fact]
     public void TryParse_round_trips_via_ToString()
     {
