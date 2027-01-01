@@ -26,6 +26,9 @@ env:
   # host, and the run then aborts with no test having failed.
   VSTEST_CONNECTION_TIMEOUT: 300
   CODECOV_MINIMUM: 95
+  # Test assemblies are held to 100 % line coverage, as in pr.yaml: an uncovered line in a
+  # test project is dead code.
+  CODECOV_TEST_MINIMUM: 100
 
 concurrency:
   # Serialize releases so a tag push and a Release event for the same tag can't run
@@ -420,11 +423,24 @@ jobs:
           Get-Content CoverageReport/Summary.txt
           Write-Host ""
 
-          # Parse coverage and enforce threshold per module (matching pr.yaml)
+          # Parse coverage and enforce the threshold per module, with pr.yaml's rule: product
+          # assemblies against CODECOV_MINIMUM, test assemblies against CODECOV_TEST_MINIMUM.
           $summaryContent = Get-Content CoverageReport/Summary.txt
-          $threshold = if ($env:CODECOV_MINIMUM) { [int]$env:CODECOV_MINIMUM } else { 95 }
+          $threshold     = if ($env:CODECOV_MINIMUM) { [int]$env:CODECOV_MINIMUM } else { 95 }
+          $testThreshold = if ($env:CODECOV_TEST_MINIMUM) { [int]$env:CODECOV_TEST_MINIMUM } else { 100 }
           $failedModules = @()
           $coverageFound = $false
+
+          # Test assemblies are identified by LOCATION (a project under tests/), never by
+          # name - the same rule as pr.yaml's Stage 1 and Stage 2 gates.
+          $testAssemblies = @()
+          if (Test-Path "tests") {
+            Get-ChildItem -Path "tests" -Recurse -File -Include *.csproj,*.vbproj,*.fsproj | ForEach-Object {
+              $m = [regex]::Match((Get-Content $_.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+              $testAssemblies += $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $_.BaseName })
+            }
+          }
+          Write-Host "Test assemblies (gated at ${testThreshold}%): $($testAssemblies -join ', ')"
 
           foreach ($line in $summaryContent) {
             # Match lines with module names and percentages (skip Summary line)
@@ -435,11 +451,12 @@ jobs:
 
               Write-Host "Checking module: '$module' - Coverage: ${coverage}%" -ForegroundColor Cyan
 
-              if ($coverage -lt $threshold) {
-                Write-Host "  ❌ FAIL: Below ${threshold}% threshold" -ForegroundColor Red
-                $failedModules += "$module (${coverage}%)"
+              $limit = if ($testAssemblies -contains $module) { $testThreshold } else { $threshold }
+              if ($coverage -lt $limit) {
+                Write-Host "  ❌ FAIL: Below ${limit}% threshold" -ForegroundColor Red
+                $failedModules += "$module (${coverage}%, needs ${limit}%)"
               } else {
-                Write-Host "  ✅ PASS: Meets ${threshold}% threshold" -ForegroundColor Green
+                Write-Host "  ✅ PASS: Meets ${limit}% threshold" -ForegroundColor Green
               }
             }
           }
@@ -455,13 +472,13 @@ jobs:
             Write-Host "==========================================" -ForegroundColor Red
             Write-Host "❌ COVERAGE GATE FAILED" -ForegroundColor Red
             Write-Host "==========================================" -ForegroundColor Red
-            Write-Host "Modules below ${threshold}% coverage: $($failedModules -join ', ')" -ForegroundColor Red
+            Write-Host "Modules below their coverage threshold: $($failedModules -join ', ')" -ForegroundColor Red
             exit 1
           }
 
           Write-Host ""
           Write-Host "==========================================" -ForegroundColor Green
-          Write-Host "✅ All modules meet ${threshold}% coverage threshold" -ForegroundColor Green
+          Write-Host "✅ All modules meet their coverage threshold (product ${threshold}%, tests ${testThreshold}%)" -ForegroundColor Green
           Write-Host "==========================================" -ForegroundColor Green
 
       - name: Upload coverage report
