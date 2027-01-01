@@ -10,8 +10,8 @@ A file belongs to the first area whose pattern it matches.
 
 | # | Area | Paths | Files | Lines (approx.) |
 |---|---|---|---|---|
-| 1 | library-docs | `src/`, `tests/`, `examples/`, `benchmarks/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 80 | 6.8k |
-| 2 | ci-build | `.github/`, `scripts/`, `.githooks/`, `.config/`, and the root build and config files (`Directory.Build.*`, `.editorconfig`, `.globalconfig`, `BannedSymbols.txt`, `global.json`, `*.sln`, `coverlet.runsettings`, `.gitleaks*`, `.gitattributes`, `.gitignore`, `.template-version`) | 65 | 14.7k |
+| 1 | library-docs | `src/`, `tests/`, `examples/`, `benchmarks/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 73 | 6.9k |
+| 2 | ci-build | `.github/`, `scripts/`, `.githooks/`, `.config/`, and the root build and config files (`Directory.Build.*`, `.editorconfig`, `.globalconfig`, `BannedSymbols.txt`, `global.json`, `*.sln`, `coverlet.runsettings`, `.gitleaks*`, `.gitattributes`, `.gitignore`, `.template-version`) | 65 | 15.3k |
 
 ## Invariants
 
