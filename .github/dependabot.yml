@@ -82,3 +82,11 @@ updates:
       security-tools:
         patterns:
           - "*"
+    ignore:
+      # semgrep.txt is compiled by uv with `--override semgrep.overrides.txt`, which lifts mcp
+      # and wcmatch past the versions semgrep itself pins. Dependabot recompiles without the
+      # override, so each semgrep bump it opened put the vulnerable mcp and wcmatch pins back
+      # (#548, #576, #619). Bump semgrep by hand instead, from .github/requirements:
+      #   uv pip compile --universal --generate-hashes --upgrade-package semgrep --override semgrep.overrides.txt semgrep.in -o semgrep.txt
+      # zizmor.txt has no override and stays with Dependabot.
+      - dependency-name: "semgrep"
