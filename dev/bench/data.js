@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798765944797,
+  "lastUpdate": 1798834115272,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -2358,6 +2358,72 @@ window.BENCHMARK_DATA = {
             "value": 2.7157565032442412,
             "unit": "ns",
             "range": "± 0.01118754568818619"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7e2ba3e3b6b454cd370b112ad6f555eca31010d2",
+          "message": "ci(release): hold test assemblies to 100 % in the release coverage gate (#662) (#674)\n\nThe release gate's comment said it matched pr.yaml, but it applied the 95 %\nfloor to every module, so a test assembly at 97 % passed a release that the\nPR gate would fail. It now uses pr.yaml's rule: assemblies from projects\nunder tests/ against CODECOV_TEST_MINIMUM (100), the rest against\nCODECOV_MINIMUM (95).\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2027-01-01T14:53:59-05:00",
+          "tree_id": "c133077f021b6bd2ed91c8198fcb122f8e510d50",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/7e2ba3e3b6b454cd370b112ad6f555eca31010d2"
+        },
+        "date": 1798834112774,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 9.199713379144669,
+            "unit": "ns",
+            "range": "± 0.0909420864481596"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 11.22789852321148,
+            "unit": "ns",
+            "range": "± 0.0011377208975753156"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 21.22853680451711,
+            "unit": "ns",
+            "range": "± 0.013446869445728997"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 1601.6343072255452,
+            "unit": "ns",
+            "range": "± 7.213845442279887"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 239.27686866124472,
+            "unit": "ns",
+            "range": "± 1.5928178250978535"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 297.59670384724933,
+            "unit": "ns",
+            "range": "± 2.1708702169026775"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 3.8596245596806207,
+            "unit": "ns",
+            "range": "± 0.027092813630672175"
           }
         ]
       }
