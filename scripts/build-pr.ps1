@@ -429,8 +429,27 @@ if (-not $SkipSecurity) {
     $gitleaks = Get-Command gitleaks -ErrorAction SilentlyContinue
     if (-not $gitleaks) {
         Write-Host "gitleaks not found — installing..."
-        # Keep in step with GITLEAKS_VERSION in .github/workflows/pr.yaml.
+        # Keep in step with GITLEAKS_VERSION in .github/workflows/pr.yaml. The SHA-256 values are
+        # from gitleaks_<version>_checksums.txt on the release page; when bumping the version,
+        # replace all five. The archive is verified before anything is extracted or put on PATH,
+        # as pr.yaml does, so a replaced release asset is refused instead of run.
         $version = "8.30.1"
+        $archiveSha256 = @{
+            "gitleaks_${version}_windows_x64.zip"     = 'd29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_linux_x64.tar.gz"    = '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_linux_arm64.tar.gz"  = 'e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_darwin_x64.tar.gz"   = 'dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_darwin_arm64.tar.gz" = 'b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5'  # DevSkim: ignore DS173237
+        }
+        $assertArchiveHash = {
+            param([string]$Path, [string]$Name)
+            $expected = $archiveSha256[$Name]
+            $actual = (Get-FileHash -Path $Path -Algorithm SHA256).Hash
+            if (-not $expected -or $actual -ne $expected) {
+                Remove-Item $Path -ErrorAction SilentlyContinue
+                throw "gitleaks archive $Name failed SHA-256 verification (expected '$expected', got '$actual'); nothing was installed."
+            }
+        }
         if ($IsWindows -or $env:OS -match 'Windows') {
             $archive = "gitleaks_${version}_windows_x64.zip"
             $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
@@ -441,6 +460,7 @@ if (-not $SkipSecurity) {
             # default parser uses the IE engine and throws on stock/minimal
             # Windows installs. PowerShell 7+ accepts it as a no-op.
             Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+            & $assertArchiveHash $zip $archive
             Expand-Archive -Path $zip -DestinationPath $dest -Force
             Remove-Item $zip -ErrorAction SilentlyContinue
             $env:PATH = "$dest;$env:PATH"
@@ -467,11 +487,15 @@ if (-not $SkipSecurity) {
             # is on PATH by default on most Linux distros and macOS; if not, prepend it.
             $localBin = Join-Path $HOME ".local/bin"
             New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-            # Use 'tar -f -' so extraction reads the gitleaks archive from
-            # stdin. GNU tar without '-f' defaults to /dev/tape (or another
-            # default depending on the TAPE env var), which can hang silently
-            # in CI / fresh shells.
-            curl -sSfL $url | tar -xz -f - -C $localBin gitleaks
+            # Download to a file (not a pipe into tar) so the archive can be verified before it
+            # is extracted.
+            $tarball = Join-Path ([IO.Path]::GetTempPath()) $archive
+            curl -sSfL -o $tarball $url
+            if ($LASTEXITCODE -ne 0) { throw "gitleaks download failed: $url" }
+            & $assertArchiveHash $tarball $archive
+            tar -xz -f $tarball -C $localBin gitleaks
+            if ($LASTEXITCODE -ne 0) { throw "gitleaks archive $archive could not be extracted" }
+            Remove-Item $tarball -ErrorAction SilentlyContinue
             if (-not ($env:PATH -split [IO.Path]::PathSeparator | Where-Object { $_ -eq $localBin })) {
                 $env:PATH = "$localBin$([IO.Path]::PathSeparator)$env:PATH"
             }
