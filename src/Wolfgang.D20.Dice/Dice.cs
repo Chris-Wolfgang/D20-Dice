@@ -545,7 +545,6 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// }
     /// </code>
     /// </example>
-    [SuppressMessage("Major Code Smell", "S8969:Remove this null-forgiving operator", Justification = "`notation!` is required on net462/netstandard2.0 whose string.IsNullOrWhiteSpace lacks [NotNullWhen(false)]; the ! is redundant on modern TFMs only.")]
     public static Result<Dice?> TryParse(string? notation)
     {
         return TryParseWith(notation, TokenRegex());
