@@ -1009,29 +1009,34 @@ public class DiceTests
 
 
     [Theory]
-    [InlineData("1d6+2147483647+1-5", 2147483643)]
-    [InlineData("1d6-5+2147483647+1", 2147483643)]
-    [InlineData("1d6-2147483648-1+5", -2147483644)]
-    [InlineData("+2147483647+2147483647-2147483647", int.MaxValue)]
-    public void TryParse_accepts_an_in_range_modifier_total_whatever_the_order_of_its_terms(string notation, int modifier)
+    [InlineData("1d6+2147483647+1-5", "1d6-5+2147483647+1", 2147483643)]
+    [InlineData("1d6-2147483648-1+5", "1d6+5-2147483648-1", -2147483644)]
+    [InlineData("1d6+2147483647+2147483647-2147483647", "1d6-2147483647+2147483647+2147483647", int.MaxValue)]
+    public void TryParse_accepts_an_in_range_modifier_total_whatever_the_order_of_its_terms(string notation, string reordered, int modifier)
     {
         var result = Dice.TryParse(notation);
+        var reorderedResult = Dice.TryParse(reordered);
 
         Assert.True(result.Succeeded);
+        Assert.True(reorderedResult.Succeeded);
         Assert.Equal(modifier, result.Value!.Modifier);
+        Assert.Equal(result.Value, reorderedResult.Value);
     }
 
 
 
     [Theory]
-    [InlineData("1d6-2147483648-1")]
-    [InlineData("1d6+5+2147483647-4")]
-    public void TryParse_when_the_modifier_total_is_out_of_range_returns_failure_whatever_the_order_of_its_terms(string notation)
+    [InlineData("1d6-2147483648-1", "1d6-1-2147483648")]
+    [InlineData("1d6+5+2147483647-4", "1d6-4+5+2147483647")]
+    public void TryParse_rejects_an_out_of_range_modifier_total_whatever_the_order_of_its_terms(string notation, string reordered)
     {
         var result = Dice.TryParse(notation);
+        var reorderedResult = Dice.TryParse(reordered);
 
         Assert.True(result.Failed);
+        Assert.True(reorderedResult.Failed);
         Assert.Equal("Modifier value is out of range.", result.ErrorMessage);
+        Assert.Equal(result.ErrorMessage, reorderedResult.ErrorMessage);
     }
 
 
