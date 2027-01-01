@@ -1035,11 +1035,58 @@ jobs:
           Write-Host "✅ All packages published to NuGet.org" -ForegroundColor Green
           Write-Host "==========================================" -ForegroundColor Green
 
+  # Whether this tag is the newest stable version. Only then may the docs deploy overwrite
+  # the site root and versions/latest/, and the GitHub Release be marked "latest": a
+  # prerelease (a `-` in the tag, as in SemVer) or a backport of an older line
+  # (v0.10.2 after v0.11.0) must not replace what a newer stable release put there.
+  resolve-latest:
+    name: Resolve Whether This Tag Is Latest
+    needs: publish-nuget
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read  # Required to list the repository's releases
+    outputs:
+      is-latest: ${{ steps.resolve.outputs.is-latest }}
+    steps:
+      - name: Compare the tag with the published stable releases
+        id: resolve
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          stable='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ "$TAG_NAME" == *-* ]]; then
+            is_latest=false
+            echo "::notice::$TAG_NAME is a prerelease tag - it will not be deployed or marked as latest."
+          elif [[ ! "$TAG_NAME" =~ $stable ]]; then
+            # Nothing to order it by, so keep the behaviour every tag had before this check.
+            is_latest=true
+            echo "::notice::$TAG_NAME is not of the form vMAJOR.MINOR.PATCH, so it cannot be compared with earlier releases - treating it as latest."
+          else
+            # Published stable releases only: a tag whose release never went out does not
+            # count. This tag's own release is still a draft (or not created yet), so it
+            # is added by name - which also covers the very first release.
+            published=$(gh api "repos/$GH_REPO/releases" --paginate --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+            highest=$(printf '%s\n' "$published" "$TAG_NAME" | grep -E "$stable" | sort -V | tail -n 1)
+            if [ "$highest" = "$TAG_NAME" ]; then
+              is_latest=true
+            else
+              is_latest=false
+              echo "::notice::$TAG_NAME is older than the published release $highest - it will not be deployed or marked as latest."
+            fi
+          fi
+          echo "is-latest=$is_latest" >> "$GITHUB_OUTPUT"
+
   # Build and deploy versioned documentation via the shared docfx workflow
   # Note: reusable workflow jobs called via `uses:` do not require `runs-on` in the caller
+  #
+  # After publish-nuget, not merely validate-release: the site must not advertise docs and
+  # a coverage badge for a version whose package failed to reach NuGet.org.
   trigger-docs:
     name: Build & Deploy Documentation
-    needs: validate-release
+    needs: [validate-release, publish-nuget, resolve-latest]
     permissions:
       contents: write  # Required by docfx.yaml to push to gh-pages branch
     # GitHub's `$/` self-repository syntax is preferred here, but actionlint
@@ -1048,6 +1095,7 @@ jobs:
     uses: ./.github/workflows/docfx.yaml  # zizmor: ignore[self-repository]
     with:
       version: ${{ github.ref_name }}
+      deploy_as_latest: ${{ needs.resolve-latest.outputs.is-latest == 'true' }}
 
   # Attach NuGet packages, the build manifests and the coverage report to the GitHub
   # Release, then publish it. The release is always a DRAFT while assets are attached -
@@ -1055,7 +1103,7 @@ jobs:
   # release accepts no asset changes once published.
   update-release-artifacts:
     name: Attach Artifacts and Publish Release
-    needs: [validate-release, pack-and-validate, publish-nuget]
+    needs: [validate-release, pack-and-validate, publish-nuget, resolve-latest]
     if: needs.pack-and-validate.outputs.has-packages == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -1118,6 +1166,13 @@ jobs:
             echo "Reusing the draft release for $TAG_NAME; uploading ${#files[@]} asset(s)"
             gh release upload "$TAG_NAME" "${files[@]}" --clobber
 
+            # A draft saved in the UI has whatever "pre-release" tick it was given. The tag
+            # decides, as it does for a release created below, so that a prerelease tag is
+            # never published as a stable (and latest) release.
+            if [ "${#prerelease_flag[@]}" -gt 0 ]; then
+              gh api "repos/$GH_REPO/releases/$(jq -r '.databaseId' release.json)" -X PATCH -F prerelease=true > /dev/null
+            fi
+
             # Keep the maintainer's curated notes and append the generated ones after
             # them (softprops `append_body` semantics). The generated notes always end
             # with a "Full Changelog" link, so its presence means they are already there.
@@ -1166,11 +1221,13 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
           RELEASE_ID: ${{ steps.draft.outputs.release-id }}
           PRERELEASE: ${{ steps.draft.outputs.prerelease }}
+          IS_LATEST: ${{ needs.resolve-latest.outputs.is-latest }}
         run: |
           set -euo pipefail
-          # Drafts and prereleases cannot be "latest", so only ask for it on a stable release.
+          # Drafts and prereleases cannot be "latest", and a backport must not take it from
+          # a newer release, so only ask for it on the newest stable release.
           make_latest=true
-          if [ "$PRERELEASE" = "true" ]; then make_latest=false; fi
+          if [ "$PRERELEASE" = "true" ] || [ "$IS_LATEST" != "true" ]; then make_latest=false; fi
           gh api "repos/$GH_REPO/releases/$RELEASE_ID" -X PATCH -F draft=false -f make_latest="$make_latest" --jq '.html_url'
 
           if [ "$(gh release view "$TAG_NAME" --json isImmutable --jq '.isImmutable')" = "true" ]; then

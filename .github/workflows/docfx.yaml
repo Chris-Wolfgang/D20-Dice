@@ -670,6 +670,36 @@ jobs:
               # Deploy site-root assets (root index.html + picker JS at /public/, etc.)
               Copy-Item -Path "$siteDir/*" -Destination $WORK_DIR -Recurse -Force
               Write-Host "✅ Copied site-root assets"
+            } else {
+              # The version picker on every page reads the ROOT versions.json, and the root
+              # is otherwise left alone here - so without this a prerelease or a backport
+              # would be deployed under versions/ but missing from every dropdown until the
+              # next deploy-as-latest. Only the manifest is touched: the root pages and
+              # versions/latest/ stay as the newest stable release left them.
+              $rootManifest = Join-Path $WORK_DIR 'versions.json'
+              $newManifest  = Join-Path $siteDir 'versions.json'
+              if ((Test-Path -LiteralPath $rootManifest) -and (Test-Path -LiteralPath $newManifest)) {
+                [array]$existing  = Get-Content -LiteralPath $rootManifest -Raw | ConvertFrom-Json -ErrorAction Stop
+                [array]$generated = Get-Content -LiteralPath $newManifest -Raw | ConvertFrom-Json -ErrorAction Stop
+                $thisEntry = $generated | Where-Object { $_.url -like "*/versions/$($env:VERSION_DIR)/" } | Select-Object -First 1
+                $dropped   = @($existing | Where-Object { $_.version -notin $generated.version })
+                if ($dropped.Count -eq 0) {
+                  # The generated manifest (every v* tag, newest first) keeps every entry
+                  # already published, so it can replace the root one as it stands.
+                  Copy-Item -LiteralPath $newManifest -Destination $rootManifest -Force
+                  Write-Host "✅ Updated the root versions.json ($($generated.Count) entries)"
+                } elseif ($thisEntry -and $thisEntry.version -notin $existing.version) {
+                  # Replacing it would drop published entries, so only add this version.
+                  $merged = @($existing) + $thisEntry
+                  ConvertTo-Json -InputObject $merged -Depth 3 |
+                    Set-Content -LiteralPath $rootManifest -Encoding utf8NoBOM
+                  Write-Host "✅ Added $($thisEntry.version) to the root versions.json (kept: $($dropped.version -join ', '))"
+                } else {
+                  Write-Host "Root versions.json left unchanged - it already lists this version."
+                }
+              } else {
+                Write-Host "No root versions.json to update - the site root has not been deployed yet."
+              }
             }
 
             # Single commit and push.
