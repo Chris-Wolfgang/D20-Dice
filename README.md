@@ -149,7 +149,9 @@ Seven analyzers run unconditionally; the eighth, `PublicApiAnalyzers`, activates
 You do not have to take our word for what is in a published package.
 
 - **Rebuild it yourself.** Every commit is verified to be *reproducible*, not merely deterministic:
-  CI builds it on Ubuntu and on Windows and fails if any assembly or PDB differs.
+  CI packs it twice on Ubuntu and fails if any assembly or PDB differs between the two packs. It
+  also packs it on Windows and reports any difference from the Ubuntu build in the job summary;
+  that cross-OS comparison is a report, not a gate.
   [REPRODUCIBLE-BUILD.md](REPRODUCIBLE-BUILD.md) has the step-by-step procedure for checking a
   released package against its tag, including which differences are expected and which are worth
   reporting. If your rebuild matches, you can record it publicly as a `Verification: v<version>`
