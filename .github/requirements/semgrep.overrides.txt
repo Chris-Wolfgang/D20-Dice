@@ -1,7 +1,8 @@
 # semgrep 1.181.0 through 1.190.0 pin mcp==1.29.0. mcp >= 1.8.0, < 1.30.0 lets
 # StreamableHTTP sessions accumulate without bound (GHSA-84m7-p3x7-pcfv, Dependabot alerts
 # 35/37, fixed in 1.30.0). semgrep.yaml installs with --no-deps, so this override lifts mcp
-# past semgrep's pin. Drop this file once semgrep's own pins allow mcp >= 1.30.0.
+# past semgrep's pin. Drop this override (not the file - the wcmatch one below is separate) once
+# semgrep's own pins allow mcp >= 1.30.0.
 mcp>=1.30.0,<2
 
 # semgrep 1.181.0 through 1.190.0 pin wcmatch 8.x. wcmatch <= 12.0.4 has polynomial-time ReDoS
