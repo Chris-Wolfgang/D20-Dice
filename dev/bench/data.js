@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797543525658,
+  "lastUpdate": 1798765944797,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -2292,6 +2292,72 @@ window.BENCHMARK_DATA = {
             "value": 3.841036637624105,
             "unit": "ns",
             "range": "± 0.004553885629804789"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f6ccbb2fe51000d8ae471f179f72009ec107ba4e",
+          "message": "ci(release): match pr.yaml's test guards and fail on a missing SBOM (#611) (#642)\n\nvalidate-release ran its own `dotnet test` pass without\n`--settings coverlet.runsettings`, so the release coverage gate measured a\ndifferent number from the PR gate (no ExcludeByFile / ExcludeByAttribute /\nExclude), and it only checked the exit code, so a TFM whose runner found\nzero tests passed the release as long as another TFM produced coverage.\n\n- Pass `--settings coverlet.runsettings` on both coverage-collecting\n  `dotnet test` invocations, as pr.yaml does.\n- Tee each run's console output and fail a TFM (or the no-explicit-framework\n  run) that reports no non-zero test total: the zero-tests guard from\n  pr.yaml Stage 2, same pattern and wording. The log is read as a string so\n  a completely empty log fails too.\n- Generate SBOM: a per-project CycloneDX failure, or a run that exits 0\n  without writing the .bom.json, now fails the job instead of warning and\n  continuing. SECURITY.md says every release carries the SBOM, and the job\n  runs before anything is published, so nothing is left half-released.\n\nCloses #611\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T20:10:03-05:00",
+          "tree_id": "0c5db176768530922fe377833a568ffacaec9a65",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/f6ccbb2fe51000d8ae471f179f72009ec107ba4e"
+        },
+        "date": 1798765941290,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 4.474501455823581,
+            "unit": "ns",
+            "range": "± 0.013290237338655943"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 4.439452106753985,
+            "unit": "ns",
+            "range": "± 0.014172394778590263"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 11.007439543803534,
+            "unit": "ns",
+            "range": "± 0.03580109604227307"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 1160.970423380534,
+            "unit": "ns",
+            "range": "± 7.5413270106631"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 201.1462872425715,
+            "unit": "ns",
+            "range": "± 0.279136579767543"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 237.34538745880127,
+            "unit": "ns",
+            "range": "± 1.4375950262146724"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 2.7157565032442412,
+            "unit": "ns",
+            "range": "± 0.01118754568818619"
           }
         ]
       }
