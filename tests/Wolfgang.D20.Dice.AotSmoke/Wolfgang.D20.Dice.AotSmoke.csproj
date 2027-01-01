@@ -3,7 +3,9 @@
   <!--
     Native-AOT smoke consumer for #220 (follow-up to #175). A tiny console app that
     references the library and exercises its public surface, published with PublishAot
-    and executed in CI (see .github/workflows/aot-smoke.yaml). This gives a *runtime*
+    and executed in CI (see .github/workflows/aot-smoke-legacy.yaml - the canonical
+    aot-smoke.yaml does not select this project; the harness goes away with the legacy
+    workflow once the ruleset requires the canonical checks). This gives a *runtime*
     AOT guarantee on top of the static IsAotCompatible analyzer gate (#175): it fails
     if AOT publish or execution ever breaks. Not part of the solution / not packed.
   -->
@@ -19,7 +21,7 @@
          would drag a per-RID ILCompiler runtime pack into the graph and make it
          differ per host. Gating on _IsPublishing (set by the CLI for
          `dotnet publish`) keeps every ordinary restore RID-agnostic and identical
-         across hosts; aot-smoke.yaml still publishes with PublishAot in force. -->
+         across hosts; aot-smoke-legacy.yaml still publishes with PublishAot in force. -->
     <PublishAot Condition="'$(_IsPublishing)' == 'true'">true</PublishAot>
     <IsPackable>false</IsPackable>
     <IsTestProject>false</IsTestProject>
