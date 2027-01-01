@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798834115272,
+  "lastUpdate": 1798838440042,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -2424,6 +2424,72 @@ window.BENCHMARK_DATA = {
             "value": 3.8596245596806207,
             "unit": "ns",
             "range": "± 0.027092813630672175"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "de9b1475d5289c94c7f7cbbdf2f98fe65651db2a",
+          "message": "Bump the dotnet-dependencies group with 1 update (#649)\n\nBumps Wolfgang.TryPattern from 0.6.0 to 0.6.1\n\n---\nupdated-dependencies:\n- dependency-name: Wolfgang.TryPattern\n  dependency-version: 0.6.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Chris Wolfgang <210299580+Chris-Wolfgang@users.noreply.github.com>",
+          "timestamp": "2027-01-01T16:18:37-05:00",
+          "tree_id": "238a8bb813007791bfb936931c03ee320b5fe2f5",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/de9b1475d5289c94c7f7cbbdf2f98fe65651db2a"
+        },
+        "date": 1798838437611,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 4.130639796455701,
+            "unit": "ns",
+            "range": "± 0.03643753622410521"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 4.210872816542785,
+            "unit": "ns",
+            "range": "± 0.08636296031487276"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 10.916413312156996,
+            "unit": "ns",
+            "range": "± 0.10836327946003814"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 944.8455937703451,
+            "unit": "ns",
+            "range": "± 4.416925799175341"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 143.19683281580606,
+            "unit": "ns",
+            "range": "± 1.8376817961083933"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 167.44627587000528,
+            "unit": "ns",
+            "range": "± 0.8514777896227075"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 1.8218198505540688,
+            "unit": "ns",
+            "range": "± 0.05314841140082069"
           }
         ]
       }
