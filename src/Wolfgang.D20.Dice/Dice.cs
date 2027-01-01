@@ -545,7 +545,6 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// }
     /// </code>
     /// </example>
-    [SuppressMessage("Major Code Smell", "S8969:Remove this null-forgiving operator", Justification = "`notation!` is required on net462/netstandard2.0 whose string.IsNullOrWhiteSpace lacks [NotNullWhen(false)]; the ! is redundant on modern TFMs only.")]
     public static Result<Dice?> TryParse(string? notation)
     {
         return TryParseWith(notation, TokenRegex());
@@ -571,7 +570,11 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
         var text = notation!;
 
         var dice = new List<Die>();
-        var modifier = 0;
+
+        // A long, so the order of the terms cannot matter: "+2147483647+1-5" is in range as a
+        // total although its running sum is not. Each term fits an int and a string holds far
+        // fewer than 2^31 terms, so the long itself cannot overflow.
+        var modifier = 0L;
         var position = 0;
 
         while (position < text.Length)
@@ -600,22 +603,17 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
                 return Result<Dice?>.Failure(tokenResult.ErrorMessage!);
             }
 
-            try
-            {
-                checked
-                {
-                    modifier += tokenResult.Value;
-                }
-            }
-            catch (OverflowException)
-            {
-                return Result<Dice?>.Failure("Modifier value is out of range.");
-            }
+            modifier += tokenResult.Value;
 
             position = match.Index + match.Length;
         }
 
-        return Result<Dice?>.Success(new Dice(dice, modifier));
+        if (modifier < int.MinValue || modifier > int.MaxValue)
+        {
+            return Result<Dice?>.Failure("Modifier value is out of range.");
+        }
+
+        return Result<Dice?>.Success(new Dice(dice, (int)modifier));
     }
 
 

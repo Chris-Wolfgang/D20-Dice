@@ -10,8 +10,8 @@ A file belongs to the first area whose pattern it matches.
 
 | # | Area | Paths | Files | Lines (approx.) |
 |---|---|---|---|---|
-| 1 | library-docs | `src/`, `tests/`, `examples/`, `benchmarks/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 80 | 6.8k |
-| 2 | ci-build | `.github/`, `scripts/`, `.githooks/`, `.config/`, and the root build and config files (`Directory.Build.*`, `.editorconfig`, `.globalconfig`, `BannedSymbols.txt`, `global.json`, `*.sln`, `coverlet.runsettings`, `.gitleaks*`, `.gitattributes`, `.gitignore`, `.template-version`) | 65 | 14.7k |
+| 1 | library-docs | `src/`, `tests/`, `examples/`, `benchmarks/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 73 | 6.9k |
+| 2 | ci-build | `.github/`, `scripts/`, `.githooks/`, `.config/`, and the root build and config files (`Directory.Build.*`, `.editorconfig`, `.globalconfig`, `BannedSymbols.txt`, `global.json`, `*.sln`, `coverlet.runsettings`, `.gitleaks*`, `.gitattributes`, `.gitignore`, `.template-version`) | 65 | 15.3k |
 
 ## Invariants
 
@@ -23,7 +23,7 @@ A file belongs to the first area whose pattern it matches.
 | I4 | immutability-equality | `Die` and `Dice` are immutable: `WithDie`, `WithModifier` and `Without` return new instances and leave the original unchanged. `Equals` / `GetHashCode` agree, compare the modifier and the multiset of side counts (order-independent), and are stable for the life of the instance, so a `Dice` is safe as a hash key. |
 | I5 | notation-round-trip | `Dice.ToString` produces notation (`2d6+3`, grouped by side count, ASCII `-` sign) that `Dice.TryParse` reads back to an equal `Dice`, under any `CurrentCulture`; `Die.ToString` is consistent with it. |
 | I6 | untrusted-input | `TryParse` never throws for any string (null, empty, whitespace, non-ASCII digits, huge numbers): it returns a failed `Result<Dice?>` with a clear message. The token `Regex` is anchored, accepts ASCII `[0-9]` only, has non-backtracking whitespace runs and a match timeout that comes back as a failed result, and `MaxDieCount` bounds allocation from short input. |
-| I7 | thread-safety | Concurrent `Roll` calls are safe on every TFM: `Random.Shared` on .NET 6+, the shared `Random` under `SharedRandomLock` on net462 / netstandard2.0. |
+| I7 | thread-safety | Concurrent `Roll` calls are safe on every TFM: `Random.Shared` in the net8.0+ builds, the shared `Random` under `SharedRandomLock` in the net462 / netstandard2.0 builds (which .NET 5-7 applications also receive). |
 | I8 | average-rounding | `AverageRoundedDown` / `AverageRoundedUp` on `IDie` and `IDice` match the exact mean (`(min + max) / 2`) rounded the stated way, including odd totals, negative modifiers and large values without overflow. |
 | I9 | api-tfm-aot | Every public-surface change is tracked in `PublicAPI.Shipped.txt` / `Unshipped.txt` and is compatible with the package-validation baseline; behaviour is the same on net462, netstandard2.0, net8.0, net10.0 and net11.0; `IsAotCompatible` is truthful (AOT smoke apps publish and run with no warnings); builds are reproducible across OSes. |
 | I10 | fail-closed | A CI or release gate that cannot evaluate fails instead of passing; coverage, mutation, benchmark and perf-regression floors read real results. |
