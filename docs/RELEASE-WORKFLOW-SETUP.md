@@ -105,9 +105,11 @@ Ensure the following settings are enabled:
    - `NuGet/login` mints a short-lived key via OIDC trusted publishing
    - `dotnet nuget push --skip-duplicate` for every `.nupkg`
 
-5. **trigger-docs** — calls `docfx.yaml` to build and deploy the versioned docs to `gh-pages`
+5. **resolve-latest** — after the NuGet publish, decides whether this tag is the newest stable version (a prerelease, or a backport such as `v0.10.2` after `v0.11.0`, is not)
 
-6. **update-release-artifacts** — attaches the `.nupkg` / `.snupkg` / `.bom.json` files, `SHA256SUMS.txt`, `BUILD-MANIFEST.txt`, the reproducible-build manifest and the zipped coverage report to the draft release (reusing a saved UI draft or creating one), then publishes it and reports whether it is immutable
+6. **trigger-docs** — after `publish-nuget` and `resolve-latest`, calls `docfx.yaml` to build and deploy the versioned docs to `gh-pages`. Only the newest stable tag also replaces the site root and `versions/latest/`; any other tag is deployed under `versions/<tag>/` and added to the version picker, so an unchanged site root is expected for it
+
+7. **update-release-artifacts** — attaches the `.nupkg` / `.snupkg` / `.bom.json` files, `SHA256SUMS.txt`, `BUILD-MANIFEST.txt`, the reproducible-build manifest and the zipped coverage report to the draft release (reusing a saved UI draft or creating one), then publishes it and reports whether it is immutable
 
 ### Monitoring the Workflow
 
@@ -211,14 +213,14 @@ Before pushing a production release tag (for example `v1.0.0`):
 │  • Smoke-test installation                                   │
 │  • CycloneDX SBOM • Upload package artifact                  │
 └──────────────────────────────────────────────────────────────┘
-              │                                  │
-              ▼                                  ▼
-┌────────────────────────────┐    ┌────────────────────────────┐
-│  verify-docs-build         │    │  trigger-docs → docfx.yaml │
-│  DocFX build, no deploy    │    │  (after validate-release)  │
-└────────────────────────────┘    │  versioned deploy to       │
-              │                   │  gh-pages                  │
-              ▼ (only if docs build)└──────────────────────────┘
+                            │
+                            ▼
+┌──────────────────────────────────────────────────────────────┐
+│  verify-docs-build                                           │
+│  DocFX build, no deploy                                      │
+└──────────────────────────────────────────────────────────────┘
+                            │
+                            ▼ (only if docs build)
 ┌──────────────────────────────────────────────────────────────┐
 │  publish-nuget (Windows)                                     │
 │  • SLSA build-provenance attestation per .nupkg              │
@@ -228,10 +230,24 @@ Before pushing a production release tag (for example `v1.0.0`):
                             │
                             ▼
 ┌──────────────────────────────────────────────────────────────┐
+│  resolve-latest                                              │
+│  • is this tag the newest stable version?                    │
+└──────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌──────────────────────────────────────────────────────────────┐
+│  trigger-docs → docfx.yaml                                   │
+│  • versioned deploy to gh-pages                              │
+│  • site root and versions/latest/: newest stable tag only    │
+└──────────────────────────────────────────────────────────────┘
+                            │
+                            ▼ (runs beside trigger-docs, after resolve-latest)
+┌──────────────────────────────────────────────────────────────┐
 │  update-release-artifacts                                    │
 │  • upload to a draft release: *.nupkg, *.snupkg, *.bom.json, │
 │    SHA256SUMS, BUILD-MANIFEST, release-coverage.zip          │
-│  • publish the draft, report isImmutable                     │
+│  • publish the draft; marked latest only for the newest      │
+│    stable tag; report isImmutable                            │
 └──────────────────────────────────────────────────────────────┘
 ```
 
