@@ -74,9 +74,10 @@ public sealed class Die : IDie, IEquatable<Die>
     /// A uniform random value in [<see cref="MinValue"/>, <see cref="MaxValue"/>] inclusive.
     /// </returns>
     /// <remarks>
-    /// Safe to call concurrently from any number of threads on every target framework. On .NET 6 and
-    /// later the roll uses <c>Random.Shared</c>; on .NET Framework and .NET Standard 2.0 a single
-    /// process-wide <see cref="Random"/> is shared under a lock.
+    /// Safe to call concurrently from any number of threads on every target framework. The
+    /// net8.0 and later builds of the package roll through <c>Random.Shared</c>; the .NET Framework
+    /// and .NET Standard 2.0 builds share a single process-wide <see cref="Random"/> under a lock.
+    /// An application on .NET 5, 6 or 7 receives the .NET Standard 2.0 build, so it takes the lock.
     /// </remarks>
     /// <example>
     /// <code>

@@ -129,8 +129,9 @@ public class DieTests
     public void Roll_when_called_concurrently_stays_random_and_within_bounds()
     {
         // Arrange - every Roll on net462 / netstandard2.0 goes through one shared System.Random, which is
-        // not thread-safe; the lock around it is what this test guards. (On net6.0+ Random.Shared is
-        // thread-safe by contract, so the test simply passes there.)
+        // not thread-safe; the lock around it is what this test guards. (The net8.0+ builds of the
+        // library use Random.Shared, which is thread-safe by contract, so the test simply passes there;
+        // the net5.0 - net7.0 test runs reference the netstandard2.0 build and exercise the lock.)
         var die = new Die(6);
 
         // Act
