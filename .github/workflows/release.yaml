@@ -215,6 +215,21 @@ jobs:
             exit 1
           }
 
+          # Zero-tests-ran guard, as in pr.yaml: `dotnet test` exits 0 when the runner finds
+          # NO tests, so a TFM that discovered nothing would pass and the package would be
+          # published untested on it. Fail unless the teed console output reports a non-zero
+          # total (vstest prints "Total: N" at verbosity=minimal and "Total tests: N" at
+          # verbosity=normal; MTP prints "total: N").
+          function Assert-TestsRan($testLog, $testProj, $fwLabel) {
+            # Quoted: an empty log reads as "no value", which -notmatch would let through.
+            $testOutput = "$(Get-Content $testLog -Raw)"
+            Remove-Item $testLog -Force -ErrorAction SilentlyContinue
+            if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+              Write-Host "::error file=$($testProj.FullName)::Zero tests ran for $fwLabel — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
+              exit 1
+            }
+          }
+
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
             Write-Host "Testing project: $($testProj.Name)" -ForegroundColor Cyan
@@ -321,25 +336,31 @@ jobs:
 
                 # When framework cannot be determined, run tests once without specifying --framework.
                 # Collect coverage in this case to avoid missing data due to unknown TFM.
+                $testLog = [System.IO.Path]::GetTempFileName()
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --no-build `
                   --no-restore `
                   --collect:"XPlat Code Coverage" `
+                  --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
 
                 if ($LASTEXITCODE -ne 0) {
                   Write-Error "❌ Tests failed (no explicit TargetFramework) in $($testProj.Name)"
                   exit $LASTEXITCODE
                 }
+                Assert-TestsRan $testLog $testProj 'the default framework'
 
                 continue
               }
 
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
 
-              # Collect coverage only for .NET 5.0+ TFMs; still run tests for all frameworks
+              # Collect coverage only for .NET 5.0+ TFMs; still run tests for all frameworks.
+              # coverlet.runsettings carries the same excludes the PR coverage gate uses, so
+              # the release gate below measures the same number.
+              $testLog = [System.IO.Path]::GetTempFileName()
               if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') {
                 dotnet test $testProj.FullName `
                   --configuration Release `
@@ -347,8 +368,9 @@ jobs:
                   --no-build `
                   --no-restore `
                   --collect:"XPlat Code Coverage" `
+                  --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               } else {
                 # For older frameworks (e.g., netstandard, net4x, net3x, etc.), run tests without coverage
                 dotnet test $testProj.FullName `
@@ -357,7 +379,7 @@ jobs:
                   --no-build `
                   --no-restore `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               }
 
               if ($LASTEXITCODE -ne 0) {
@@ -368,6 +390,7 @@ jobs:
                 }
                 exit $LASTEXITCODE
               }
+              Assert-TestsRan $testLog $testProj $fw
             }
             Write-Host ""
           }
@@ -711,11 +734,14 @@ jobs:
             Write-Host "📋 Generating SBOM for $($proj.Name)" -ForegroundColor Cyan
             dotnet CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
 
-            if ($LASTEXITCODE -ne 0) {
-              Write-Warning "⚠️ SBOM generation failed for $($proj.Name) - continuing"
-            } else {
-              Write-Host "✅ SBOM generated: $sbomName" -ForegroundColor Green
+            # SECURITY.md promises an SBOM on every release, and this job runs before
+            # anything is published, so a missing one stops the release instead of shipping
+            # without it.
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $sbomPath)) {
+              Write-Error "❌ SBOM generation failed for $($proj.Name) (exit code $LASTEXITCODE) - the release must carry its SBOM"
+              exit 1
             }
+            Write-Host "✅ SBOM generated: $sbomName" -ForegroundColor Green
           }
 
 
@@ -1064,9 +1090,9 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          # SBOM generation continues on per-project failure, so *.bom.json
-          # can legitimately be absent — nullglob drops the pattern instead
-          # of passing gh the literal unmatched glob string.
+          # A repo with no src/ projects has no *.bom.json (and .snupkg is optional) —
+          # nullglob drops an unmatched pattern instead of passing gh the literal
+          # glob string.
           shopt -s nullglob
           files=(./nuget-packages/*.nupkg ./nuget-packages/*.snupkg ./nuget-packages/*.bom.json ./nuget-packages/SHA256SUMS.txt ./nuget-packages/BUILD-MANIFEST.txt release-coverage.zip)
           # nullglob only drops unmatched *patterns*; a literal name stays and would make
