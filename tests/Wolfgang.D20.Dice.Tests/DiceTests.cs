@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit;
 // ReSharper disable RedundantArgumentDefaultValue — explicit `Dice(1, 6, 0)` / `Die(6)` spell out the configuration each test is about.
 
@@ -807,6 +808,55 @@ public class DiceTests
 
         Assert.True(result.Failed);
         Assert.Equal("Invalid dice notation format. Value must be in XdY+Z format.", result.ErrorMessage);
+    }
+
+
+
+    // A long whitespace run followed by something that is not a token used to make the tokeniser
+    // retry every split of the run (quadratic) until its one-second timeout threw out of TryParse.
+    [Theory]
+    [InlineData("", "x")]
+    [InlineData("+", "x")]
+    [InlineData("1d6", "x")]
+    [InlineData("1d6+", "x")]
+    public void TryParse_when_a_long_whitespace_run_precedes_an_invalid_token_fails_with_error_message(string prefix, string suffix)
+    {
+        var notation = prefix + new string(' ', 100_000) + "\t" + suffix;
+
+        var result = Dice.TryParse(notation);
+
+        Assert.True(result.Failed);
+        Assert.Equal("Invalid dice notation format. Value must be in XdY+Z format.", result.ErrorMessage);
+    }
+
+
+
+    [Fact]
+    public void TryParse_when_a_long_whitespace_run_surrounds_valid_terms_returns_new_Dice()
+    {
+        var gap = new string(' ', 100_000);
+
+        var result = Dice.TryParse(gap + "2d6" + gap + "+" + gap + "3" + gap);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("2d6+3", result.Value!.ToString());
+    }
+
+
+
+    [Fact]
+    public void TryParse_when_the_tokeniser_times_out_fails_with_error_message()
+    {
+        // Twenty-five greedy ".*a" groups that can never reach the end of the input: the engine has
+        // to try every way of splitting forty a's between them, far more work than a one-millisecond
+        // timeout allows on any runtime. (A plain "(a+)+$" is not enough: .NET 5 rejects it without
+        // backtracking.)
+        var slowRegex = new Regex(@"\G(?:.*a){25}$", RegexOptions.None, TimeSpan.FromMilliseconds(1));
+
+        var result = Dice.TryParseWith(new string('a', 40) + "!", slowRegex);
+
+        Assert.True(result.Failed);
+        Assert.Equal("Dice notation is too long to parse.", result.ErrorMessage);
     }
 
 

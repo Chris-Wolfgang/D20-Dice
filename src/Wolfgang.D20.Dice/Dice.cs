@@ -30,7 +30,11 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     // after the sign and after the term, never inside a number, so "2d6 3" cannot run together into
     // "2d63". [0-9] rather than \d: \d also matches non-ASCII digits, which int.TryParse with the
     // invariant culture then rejects with a misleading "out of range" message.
-    private const string TokenPattern = @"\G\s*(?<sign>[+-]?)\s*(?:(?<dieCount>[0-9]*)[dD](?<sideCount>[0-9]+)|(?<modifier>[0-9]+))\s*";
+    // Each whitespace run is an atomic group, (?>\s*): the sign is optional, so two plain \s* loops
+    // would sit next to each other and a failed match would retry every split of a whitespace run
+    // between them, which is quadratic in its length. Nothing after a run can match whitespace, so
+    // giving characters back could never produce a match and the atomic groups accept the same strings.
+    private const string TokenPattern = @"\G(?>\s*)(?<sign>[+-]?)(?>\s*)(?:(?<dieCount>[0-9]*)[dD](?<sideCount>[0-9]+)|(?<modifier>[0-9]+))(?>\s*)";
 
     private readonly List<Die> _dice = new();
 
@@ -544,6 +548,18 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     [SuppressMessage("Major Code Smell", "S8969:Remove this null-forgiving operator", Justification = "`notation!` is required on net462/netstandard2.0 whose string.IsNullOrWhiteSpace lacks [NotNullWhen(false)]; the ! is redundant on modern TFMs only.")]
     public static Result<Dice?> TryParse(string? notation)
     {
+        return TryParseWith(notation, TokenRegex());
+    }
+
+
+
+    /// <summary>
+    /// The implementation of <see cref="TryParse"/>, with the tokeniser passed in so a test
+    /// can supply one that times out.
+    /// </summary>
+    [SuppressMessage("Major Code Smell", "S8969:Remove this null-forgiving operator", Justification = "`notation!` is required on net462/netstandard2.0 whose string.IsNullOrWhiteSpace lacks [NotNullWhen(false)]; the ! is redundant on modern TFMs only.")]
+    internal static Result<Dice?> TryParseWith(string? notation, Regex tokenRegex)
+    {
         if (string.IsNullOrWhiteSpace(notation))
         {
             return Result<Dice?>.Failure("Value cannot be null or empty.");
@@ -560,7 +576,12 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
 
         while (position < text.Length)
         {
-            var match = TokenRegex().Match(text, position);
+            var match = MatchToken(tokenRegex, text, position);
+            if (match is null)
+            {
+                return Result<Dice?>.Failure("Dice notation is too long to parse.");
+            }
+
             if (!match.Success || match.Index != position)
             {
                 return Result<Dice?>.Failure("Invalid dice notation format. Value must be in XdY+Z format.");
@@ -595,6 +616,25 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
         }
 
         return Result<Dice?>.Success(new Dice(dice, modifier));
+    }
+
+
+
+    /// <summary>
+    /// Matches one token at <paramref name="position"/>, or returns <see langword="null"/> when the
+    /// tokeniser times out. The pattern is linear in the input, so only an enormous notation can do
+    /// that, and a Try* method reports it as a failed result like any other bad input.
+    /// </summary>
+    private static Match? MatchToken(Regex tokenRegex, string text, int position)
+    {
+        try
+        {
+            return tokenRegex.Match(text, position);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return null;
+        }
     }
 
 

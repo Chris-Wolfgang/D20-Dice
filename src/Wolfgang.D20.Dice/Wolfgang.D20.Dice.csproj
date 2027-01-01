@@ -68,6 +68,13 @@
     <PackageReference Include="Wolfgang.TryPattern" Version="0.6.0" />
   </ItemGroup>
 
+  <!-- The test projects call the internal TryParse overload that takes the tokeniser, to prove a
+       regex timeout comes back as a failed Result. Tests.Aot compiles the same test sources. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wolfgang.D20.Dice.Tests.Unit" />
+    <InternalsVisibleTo Include="Wolfgang.D20.Dice.Tests.Aot" />
+  </ItemGroup>
+
   <!-- The .NET SDK adds this implicitly when targeting .NET Framework on a host without
        the targeting packs (i.e. the Linux CI runners), which makes the restore graph
        host-dependent. Referencing it explicitly keeps the graph identical on every host,
