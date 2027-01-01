@@ -209,18 +209,29 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # fixture under tests/ has nothing for the test adapter to execute and
             # would trip the zero-tests guard below. IsTestProject comes from
             # Microsoft.NET.Test.Sdk's props, imported per TFM after restore, so
-            # check it per framework and fall back to the PackageReference itself
-            # (mirrors scripts/tfm-parity.ps1).
+            # check it per framework and fall back to the PackageReference itself.
+            # As in pr.yaml, a project is skipped ONLY on the explicit opt-out
+            # <IsTestProject>false</IsTestProject>; one with neither Test.Sdk nor the
+            # opt-out (or whose probe could not be evaluated) fails, so a test project
+            # that lost its Test.Sdk reference cannot drop out silently.
             $isTestProject = $false
+            $optedOut = $false
             foreach ($fw in $frameworks) {
                 $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:IsTestProject 2>$null |
                     Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
-                if (("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim() -ieq 'true') { $isTestProject = $true; break }
+                $isTestValue = ("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim()
+                if ($isTestValue -ieq 'true') { $isTestProject = $true; break }
+                if ($isTestValue -ieq 'false') { $optedOut = $true; break }
                 $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getItem:PackageReference 2>$null | Out-String)
                 if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
             }
+            if ($optedOut) {
+                Write-Host "  Opted out of dotnet test (<IsTestProject>false</IsTestProject> is set explicitly) — skipping" -ForegroundColor Yellow
+                continue
+            }
             if (-not $isTestProject) {
-                Write-Host "  Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) — skipping dotnet test" -ForegroundColor Yellow
+                Write-Fail "  $($testProj.Name) is not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) and has no explicit <IsTestProject>false</IsTestProject> opt-out"
+                $failed += "Tests ($($testProj.Name): not a test project, no opt-out)"
                 continue
             }
 
@@ -256,7 +267,8 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                     $failed += "Tests ($fw)"
                     break
                 }
-                $testOutput = Get-Content $testLog -Raw
+                # Quoted: -Raw on an empty log returns nothing, and `-notmatch` on nothing is false.
+                $testOutput = "$(Get-Content $testLog -Raw)"
                 Remove-Item $testLog -Force -ErrorAction SilentlyContinue
                 # verbosity=normal prints "Total tests: N"; minimal (pr.yaml) prints "Total: N" — accept both.
                 if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total(?: tests)?:\s*[1-9][0-9]*') {
