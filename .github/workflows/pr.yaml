@@ -2559,31 +2559,48 @@ jobs:
       - name: Display security scan results
         if: always()
         run: |
-          if [ -f devskim-results.txt ]; then
-            echo "=========================================="
-            echo "DevSkim Security Scan Results"
-            echo "=========================================="
-            cat devskim-results.txt
-            echo ""
+          # Fail closed. DevSkim writes the report even when it finds nothing (an empty file), so
+          # a missing file means the scan produced no report and nothing was checked.
+          if [ ! -f devskim-results.txt ]; then
+            echo "❌ devskim-results.txt was not written - the scan produced no report, so nothing was checked"
+            exit 1
+          fi
 
-            # Every finding fails the gate - Critical, Important, Moderate, BestPractice and
-            # ManualReview alike - the same policy TreatWarningsAsErrors applies to the
-            # compiler. A finding line is "<file>:<line>:<col>:<line>:<col> [Severity] DSnnnnnn ..."
-            # in the text format; matching that shape instead of a severity word keeps the
-            # gate independent of DevSkim's vocabulary (the old error|critical|high grep
-            # matched only Critical). A false positive is excluded as narrowly as it can be -
-            # by rule id, by glob, or inline on the line - never by lowering the bar.
-            findings=$(grep -cE '^.+:[0-9]+:[0-9]+:[0-9]+:[0-9]+ \[[A-Za-z]+\] DS[0-9]+' devskim-results.txt || true)
-            if [ "$findings" -gt 0 ]; then
-              echo "By severity:"
-              grep -oE '\[[A-Za-z]+\]' devskim-results.txt | sort | uniq -c
-              echo "❌ $findings DevSkim finding(s) - every finding fails this gate; fix it or exclude the rule id with a reason"
-              exit 1
-            else
-              echo "✅ No DevSkim findings"
-            fi
+          echo "=========================================="
+          echo "DevSkim Security Scan Results"
+          echo "=========================================="
+          cat devskim-results.txt
+          echo ""
+
+          # Every finding fails the gate - Critical, Important, Moderate, BestPractice and
+          # ManualReview alike - the same policy TreatWarningsAsErrors applies to the
+          # compiler. A finding line is "<file>:<line>:<col>:<line>:<col> [Severity] DSnnnnnn ..."
+          # in the text format; matching that shape instead of a severity word keeps the
+          # gate independent of DevSkim's vocabulary (the old error|critical|high grep
+          # matched only Critical). A false positive is excluded as narrowly as it can be -
+          # by rule id, by glob, or inline on the line - never by lowering the bar.
+          finding_re='^.+:[0-9]+:[0-9]+:[0-9]+:[0-9]+ \[[A-Za-z]+\] DS[0-9]+'
+          findings=$(grep -cE "$finding_re" devskim-results.txt || true)
+
+          # The count above is only as good as the regex. Any other non-blank line - apart from
+          # the guidance footer DevSkim prints after its findings - means the report is not in
+          # the shape this gate parses (a CLI update changed the text format), so findings could
+          # be present and uncounted. That fails too, instead of reading as "no findings".
+          unrecognised=$(grep -vE "$finding_re" devskim-results.txt | grep -vE '^[[:space:]]*$' | grep -vE '^For guidance on reported issues visit ' || true)
+          if [ -n "$unrecognised" ]; then
+            echo "❌ devskim-results.txt has lines this gate cannot parse, so its findings cannot be counted:"
+            echo "$unrecognised"
+            echo "Update the finding pattern in this step and in scripts/build-pr.ps1 to the new DevSkim text format."
+            exit 1
+          fi
+
+          if [ "$findings" -gt 0 ]; then
+            echo "By severity:"
+            grep -oE '\[[A-Za-z]+\]' devskim-results.txt | sort | uniq -c
+            echo "❌ $findings DevSkim finding(s) - every finding fails this gate; fix it or exclude the rule id with a reason"
+            exit 1
           else
-            echo "✅ No security issues found"
+            echo "✅ No DevSkim findings"
           fi
 
       - name: Upload security scan results
