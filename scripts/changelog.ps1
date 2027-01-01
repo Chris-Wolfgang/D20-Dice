@@ -165,12 +165,21 @@ function Invoke-Check
     # Only files ADDED by this PR count as its fragment; editing or deleting an existing fragment does not.
     $added = @(& git diff --name-only --diff-filter=A "$BaseRef...HEAD")
     if ($LASTEXITCODE -ne 0) { throw "git diff --diff-filter=A against $BaseRef failed" }
-    $addedFragments = @($added | Where-Object { $_ -match "^$([regex]::Escape($FragmentDir))/" -and $_ -notmatch '/README\.md$' })
+    # The same files Get-Fragments reads: top-level *.md, not README.md. Anything else added under
+    # the directory (a .txt, a file in a subfolder) is not a fragment: assemble would never see it.
+    $underDir = @($added | Where-Object { $_ -match "^$([regex]::Escape($FragmentDir))/" -and $_ -notmatch "^$([regex]::Escape($FragmentDir))/README\.md$" })
+    $addedFragments = @($underDir | Where-Object { $_ -match "^$([regex]::Escape($FragmentDir))/[^/]+\.md$" })
+    $notFragments = @($underDir | Where-Object { $_ -notin $addedFragments })
     $waived = ($Labels -split ',' | ForEach-Object { $_.Trim() }) -contains 'no-changelog'
 
     Write-Host "src/ files changed: $($srcChanged.Count); fragments added: $($addedFragments.Count); no-changelog label: $waived"
 
     $failed = $bad.Count -gt 0
+    foreach ($f in $notFragments)
+    {
+        Write-Host "::error file=$f::$f is not a changelog fragment: fragments are .md files directly in $FragmentDir. Rename or move it."
+        $failed = $true
+    }
     if ($srcChanged.Count -gt 0 -and $addedFragments.Count -eq 0 -and -not $waived)
     {
         Write-Host "::error::This PR changes src/ but adds no changelog fragment. Add $FragmentDir/<change-name>.md (see $FragmentDir/README.md) or apply the 'no-changelog' label."
