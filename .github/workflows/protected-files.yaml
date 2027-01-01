@@ -46,7 +46,22 @@ jobs:
           # Every file the PR adds, modifies, renames, copies or deletes — the API's view of
           # the PR diff against its merge base, so a PR that is merely behind main is not
           # blamed for files main changed since it branched.
-          mapfile -t all_changed < <(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          #
+          # Captured into a variable first: a command inside `< <(...)` can fail without
+          # `set -e` or pipefail seeing it, and an empty list would then read as "no
+          # protected files changed". A PR always has at least one changed file, so an
+          # empty or short listing means the call failed, and the guard must not pass.
+          rows=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | [.filename, (.previous_filename // "")] | @tsv')
+          expected=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.changed_files')
+          listed=0
+          if [ -n "$rows" ]; then listed=$(printf '%s\n' "$rows" | wc -l); fi
+          if ! [[ "$expected" =~ ^[0-9]+$ ]] || [ "$listed" -eq 0 ] || [ "$listed" -ne "$expected" ]; then
+            echo "::error::Could not list this PR's changed files (listed $listed, the PR reports ${expected:-?}). Refusing to pass the guard on an incomplete list - re-run the job."
+            exit 1
+          fi
+          # One path per line: each file's name, and its previous name when it was renamed.
+          files=$(printf '%s\n' "$rows" | tr '\t' '\n' | sed '/^$/d')
+          mapfile -t all_changed <<< "$files"
           protected=(); other=()
           for file in "${all_changed[@]}"; do
             case "$file" in
