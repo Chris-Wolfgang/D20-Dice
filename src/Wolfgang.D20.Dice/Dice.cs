@@ -148,11 +148,7 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
             throw new ArgumentNullException(nameof(dice));
         }
 
-        // Size the list up front when the source knows its length, so it does not grow by
-        // doubling. Capped at the limit: a longer collection is rejected in the loop below.
-        _dice = dice is ICollection<Die> collection
-            ? new List<Die>(Math.Min(collection.Count, MaxDieCountValue))
-            : new List<Die>();
+        _dice = new List<Die>();
 
         foreach (var die in dice)
         {
@@ -687,14 +683,17 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// </summary>
     private static Match? MatchToken(Regex tokenRegex, string text, int position)
     {
+        Match? match = null;
         try
         {
-            return tokenRegex.Match(text, position);
+            match = tokenRegex.Match(text, position);
         }
         catch (RegexMatchTimeoutException)
         {
-            return null;
+            // The tokeniser gave up: match stays null, which the caller reports as a failure.
         }
+
+        return match;
     }
 
 
