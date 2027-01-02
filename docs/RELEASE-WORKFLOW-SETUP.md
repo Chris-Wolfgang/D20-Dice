@@ -40,7 +40,7 @@ The workflow authenticates to NuGet.org with a short-lived token minted from the
 
 **Location:** Settings → Rules → Rulesets (or Settings → Branches → main)
 
-> **Note:** The ruleset was created by the template's `scripts/Setup-BranchRuleset.ps1`, which deletes itself after its first successful run, so it is not in this repository. `scripts/Fix-BranchRuleset.ps1` replaces the ruleset when a check name changes upstream (delete + recreate; it does not patch in place) but needs `Setup-BranchRuleset.ps1` next to it: restore that script from [`repo-template`](https://github.com/Chris-Wolfgang/repo-template/blob/main/scripts/Setup-BranchRuleset.ps1) first, or edit the ruleset by hand under Settings → Rules.
+> **Note:** The ruleset was created by the template's `scripts/Setup-BranchRuleset.ps1`, which deletes itself after its first successful run, so it is not in this repository. There is no per-repository repair script either: when a check name changes, edit the ruleset by hand under Settings → Rules.
 
 Ensure the following settings are enabled:
 
