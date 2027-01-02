@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798859126328,
+  "lastUpdate": 1798864343724,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -2556,6 +2556,72 @@ window.BENCHMARK_DATA = {
             "value": 3.975403405725956,
             "unit": "ns",
             "range": "± 0.010999279428191155"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "42b60fe755538ea3d71e8af2310f5aaef0d8e370",
+          "message": "refactor(dice): reshape two spots so no mutant survives (#534) (#687)\n\nThe Stryker run on the code now in main scored 98.96 % with two\nsurvivors, both mutants no test can tell apart:\n\n- The sequence constructor sized its list with Math.Min; swapping it for\n  Math.Max only changes capacity. The presize is removed there (the count\n  constructor keeps its own).\n- MatchToken's catch block returned null; removing the block leaves\n  'return default', the same value. The match is now assigned inside the\n  try and returned after it.\n\nBehaviour is unchanged.\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2027-01-01T23:22:47-05:00",
+          "tree_id": "5693b30c5c2ccec13b38811352183425210066db",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/42b60fe755538ea3d71e8af2310f5aaef0d8e370"
+        },
+        "date": 1798864341358,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 4.059198699891567,
+            "unit": "ns",
+            "range": "± 0.030038519602944992"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 4.070556245744228,
+            "unit": "ns",
+            "range": "± 0.00590703766507245"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 10.804260065158209,
+            "unit": "ns",
+            "range": "± 0.08702638582353295"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 901.9941021601359,
+            "unit": "ns",
+            "range": "± 14.411495899071896"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 137.7418189048767,
+            "unit": "ns",
+            "range": "± 1.3462223607274495"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 168.76722606023154,
+            "unit": "ns",
+            "range": "± 2.915935748014032"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 1.7294974774122238,
+            "unit": "ns",
+            "range": "± 0.010110580491283853"
           }
         ]
       }
