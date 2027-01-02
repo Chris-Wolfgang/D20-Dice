@@ -53,3 +53,14 @@ kilobytes and a few microseconds per `Roll`.
   change; lowering it would break consumers and needs a new ADR.
 - Tests pin the boundary on every path (`MaxDieCount`, `MaxDieCount + 1`, the
   cap reached across two terms, an infinite sequence).
+
+## Corrections
+
+- 2027-01-01 (#655): the cost quoted under Decision, "tens of kilobytes and a few
+  microseconds per `Roll`", was too low. Measured for a full 10,000-die pool on a
+  64-bit runtime when this record was written: about 370 KB retained by
+  `new Dice(10_000, 6)` and 50 to 240 microseconds per `Roll`. The constructor now
+  shares one `Die` across the pool and sizes its list up front, so a full pool
+  retains about 80 KB (about 90 to 140 KB through `TryParse`), and a `Roll` takes
+  about 75 to 300 microseconds depending on the target framework. The decision and
+  the limit are unchanged.
