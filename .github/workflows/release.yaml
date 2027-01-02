@@ -86,6 +86,32 @@ jobs:
           fi
           echo "No published release for ${GITHUB_REF_NAME}; continuing."
 
+      # A v* tag can be pushed on any commit, including one that never went through a PR
+      # and the checks on main. Only a commit that main contains may be released: ask the
+      # API how the tagged commit relates to main, and stop before anything is built or
+      # pushed to NuGet unless it is main's tip ("identical") or an ancestor of it
+      # ("behind"). Any other answer, or no answer, fails the release.
+      - name: Refuse a tag whose commit is not on main
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if ! status=$(gh api "repos/${GH_REPO}/compare/main...${GITHUB_SHA}" --jq '.status'); then
+            echo "::error::Could not compare ${GITHUB_SHA} with main, so the release cannot be shown to come from main. Re-run the job."
+            exit 1
+          fi
+          case "$status" in
+            identical|behind)
+              echo "Tagged commit ${GITHUB_SHA} is on main (${status}); continuing." ;;
+            *)
+              echo "::error::Tag '${GITHUB_REF_NAME}' points at ${GITHUB_SHA}, which is not on main (compare status: '${status}'). Releases are cut only from commits main contains."
+              echo "::error::Delete the tag, merge the change to main through a PR, and tag the commit on main."
+              exit 1 ;;
+          esac
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
