@@ -45,6 +45,48 @@ jobs:
           # unbounded stack limit). Move back to '3.x' once semgrep handles 3.15.
           python-version: '3.14'
 
+      - name: Check the lock honours the overrides
+        # Dependabot recompiles semgrep.txt without `--override semgrep.overrides.txt`, which
+        # puts back the vulnerable pins the overrides exist to lift. The install below takes
+        # whatever the lock lists, so compare the two first: every package named in the
+        # overrides file must be pinned in the lock at a version its specifier allows.
+        run: |
+          python - <<'PY'
+          import re, sys
+          from pip._vendor.packaging.requirements import Requirement
+          from pip._vendor.packaging.utils import canonicalize_name
+
+          base = ".github/requirements/"
+          pins = {}
+          for line in open(base + "semgrep.txt", encoding="utf-8"):
+              m = re.match(r"^([A-Za-z0-9._-]+)==([^\s\\;]+)", line)
+              if m:
+                  pins[canonicalize_name(m.group(1))] = m.group(2)
+
+          overrides = []
+          for line in open(base + "semgrep.overrides.txt", encoding="utf-8"):
+              line = line.split("#", 1)[0].strip()
+              if line:
+                  overrides.append(Requirement(line))
+
+          if not pins or not overrides:
+              print(f"::error::Read {len(pins)} pins and {len(overrides)} overrides; expected both to be non-empty.")
+              sys.exit(1)
+
+          bad = []
+          for req in overrides:
+              pinned = pins.get(canonicalize_name(req.name))
+              if pinned is None:
+                  bad.append(f"{req.name} is not pinned in semgrep.txt")
+              elif not req.specifier.contains(pinned, prereleases=True):
+                  bad.append(f"{req.name}=={pinned} does not satisfy {req.specifier}")
+
+          for problem in bad:
+              print(f"::error file={base}semgrep.txt::{problem}. Recompile with the command in the file's header (it passes --override semgrep.overrides.txt).")
+          print(f"Checked {len(overrides)} override(s) against {len(pins)} pins: {len(bad)} problem(s).")
+          sys.exit(1 if bad else 0)
+          PY
+
       - name: Install Semgrep
         # Hash-pinned rather than a bare `pip install semgrep` (OSSF Scorecard
         # Pinned-Dependencies: "pipCommand not pinned by hash"). --require-hashes
