@@ -182,7 +182,7 @@ function Invoke-Check
     }
     if ($srcChanged.Count -gt 0 -and $addedFragments.Count -eq 0 -and -not $waived)
     {
-        Write-Host "::error::This PR changes src/ but adds no changelog fragment. Add $FragmentDir/<change-name>.md (see $FragmentDir/README.md) or apply the 'no-changelog' label."
+        Write-Host "::error::This PR changes src/ but adds no changelog fragment. Add $FragmentDir/<change-name>.md (see $FragmentDir/README.md) or apply the 'no-changelog' label and re-run this job."
         $failed = $true
     }
     if ($failed) { exit 1 }
