@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-01
+
+### Breaking changes
+
+- A `Dice` pool must hold at least one die: `new Dice(IEnumerable<Die>)` throws `ArgumentException` for an empty sequence, `Without` throws `InvalidOperationException` when it would remove the only die, and `Dice.TryParse` fails for notation with no dice term such as `+3` or `20`. (#598)
+- `Dice.TryParse` now fails with "Result value is out of range." for notation whose largest possible total does not fit in an `int` (for example `1d6+2147483647`), where it used to succeed and return a pool whose `MaxValue` and `Roll` threw `OverflowException`. (#653)
+
+### Fixed
+
+- `new Dice(dieCount, sideCount)` retains about 80 KB for a full 10,000-die pool where it used to retain about 370 KB: it shares one `Die` across the pool and sizes its list up front, and the `MaxDieCount` remarks now give measured costs. (#655)
+- `Dice.TryParse` accepts a modifier total that fits an `int` whatever the order of its terms: `1d6+2147483647+1-5` used to fail because the running sum left the range part-way through. (#666)
+- `Dice.TryParse` no longer throws `RegexMatchTimeoutException` for a long run of whitespace followed by an invalid character; it returns a failed result straight away. (#597)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 0.11.0 now that the release is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#596)
+- Two spots in `Dice` were reshaped so mutation testing can tell a broken version from a working one; behaviour is unchanged. (#534)
+
 ## [0.11.0] - 2026-12-17
 
 ### Fixed
@@ -330,7 +348,8 @@ runtime behavior change vs v0.5.0.
 Releases before 0.5.1 (`v0.1.0` through `v0.5.0`, July 2025 to May 2026) predate this file;
 their notes are on the [GitHub Releases page](https://github.com/Chris-Wolfgang/D20-Dice/releases).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Chris-Wolfgang/D20-Dice/compare/v0.8.0...v0.9.0
