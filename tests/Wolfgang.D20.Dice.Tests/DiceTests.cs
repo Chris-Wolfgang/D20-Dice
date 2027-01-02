@@ -971,7 +971,7 @@ public class DiceTests
     [Theory]
     [InlineData("1d6-2147483648", int.MinValue)]
     [InlineData("-2147483648", int.MinValue)]
-    [InlineData("1d6+2147483647", int.MaxValue)]
+    [InlineData("1d6+2147483641", int.MaxValue - 6)]   // the largest modifier 1d6 can carry
     public void TryParse_when_modifier_is_an_int_boundary_returns_new_Dice(string notation, int modifier)
     {
         var result = Dice.TryParse(notation);
@@ -984,7 +984,7 @@ public class DiceTests
 
     [Theory]
     [InlineData(int.MinValue)]
-    [InlineData(int.MaxValue)]
+    [InlineData(int.MaxValue - 6)]   // the largest modifier 1d6 can carry
     public void ToString_when_modifier_is_an_int_boundary_round_trips_through_TryParse(int modifier)
     {
         var dice = new Dice(1, 6, modifier);
@@ -1009,9 +1009,9 @@ public class DiceTests
 
 
     [Theory]
-    [InlineData("1d6+2147483647+1-5", "1d6-5+2147483647+1", 2147483643)]
+    [InlineData("1d6+2147483647+1-7", "1d6-7+2147483647+1", 2147483641)]
     [InlineData("1d6-2147483648-1+5", "1d6+5-2147483648-1", -2147483644)]
-    [InlineData("1d6+2147483647+2147483647-2147483647", "1d6-2147483647+2147483647+2147483647", int.MaxValue)]
+    [InlineData("1d6+2147483647+2147483647-2147483647-6", "1d6-6-2147483647+2147483647+2147483647", int.MaxValue - 6)]
     public void TryParse_accepts_an_in_range_modifier_total_whatever_the_order_of_its_terms(string notation, string reordered, int modifier)
     {
         var result = Dice.TryParse(notation);
@@ -1088,5 +1088,49 @@ public class DiceTests
         var tooMany = Enumerable.Repeat(new Die(6), Dice.MaxDieCount + 1).ToList();
 
         Assert.Throws<ArgumentException>(() => new Dice(tooMany));
+    }
+
+
+
+    [Theory]
+    [InlineData("1d6+2147483647")]
+    [InlineData("1d6+2147483642")]   // one past the largest modifier 1d6 can carry
+    [InlineData("2d2147483647")]
+    [InlineData("1d2147483647+1")]
+    public void TryParse_when_the_largest_total_does_not_fit_in_an_int_returns_failure(string notation)
+    {
+        var result = Dice.TryParse(notation);
+
+        Assert.True(result.Failed);
+        Assert.Equal("Result value is out of range.", result.ErrorMessage);
+    }
+
+
+
+    [Theory]
+    [InlineData("1d6+2147483641")]
+    [InlineData("1d2147483647")]
+    [InlineData("2d6-2147483648")]
+    public void A_parsed_pool_at_the_edge_of_the_int_range_reports_its_range_without_throwing(string notation)
+    {
+        var dice = Dice.TryParse(notation).Value!;
+
+        Assert.True(dice.MinValue <= dice.MaxValue);
+        Assert.InRange(dice.Roll(), dice.MinValue, dice.MaxValue);
+    }
+
+
+
+    [Fact]
+    public void A_pool_constructed_past_the_int_range_prints_notation_that_TryParse_rejects()
+    {
+        // The constructors still accept such a pool (its members throw OverflowException), but
+        // its notation no longer parses back.
+        var dice = new Dice(1, 6, int.MaxValue);
+
+        var result = Dice.TryParse(dice.ToString());
+
+        Assert.True(result.Failed);
+        Assert.Equal("Result value is out of range.", result.ErrorMessage);
     }
 }
