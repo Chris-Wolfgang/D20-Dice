@@ -540,7 +540,9 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// dice terms (<c>XdY</c>) and flat modifiers (<c>+Z</c> / <c>-Z</c>), as long as the dice add up to no
     /// more than <see cref="MaxDieCount"/>. Every term after the first needs a <c>+</c> or <c>-</c>
     /// operator. Whitespace is allowed around terms and operators (<c>2d6 + 3</c>) but not inside a term,
-    /// so <c>2d6 3</c> and <c>2 d6</c> fail.
+    /// so <c>2d6 3</c> and <c>2 d6</c> fail. Notation whose largest possible total does not fit in an
+    /// <see cref="int"/> (for example <c>1d6+2147483647</c>) fails too, so a parsed pool never throws
+    /// <see cref="OverflowException"/> from <see cref="MinValue"/>, <see cref="MaxValue"/> or <see cref="Roll"/>.
     /// </param>
     /// <returns>
     /// A <see cref="Result{T}"/> containing the parsed <see cref="Dice"/> instance if successful;
@@ -620,9 +622,35 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
             position = match.Index + match.Length;
         }
 
+        return TryBuild(dice, modifier);
+    }
+
+
+
+    /// <summary>
+    /// The last step of <see cref="TryParse"/>: checks the totals of the parsed terms and builds
+    /// the pool.
+    /// </summary>
+    private static Result<Dice?> TryBuild(List<Die> dice, long modifier)
+    {
         if (modifier < int.MinValue || modifier > int.MaxValue)
         {
             return Result<Dice?>.Failure("Modifier value is out of range.");
+        }
+
+        // A pool whose largest total does not fit in an int would parse and then throw
+        // OverflowException from MaxValue and possibly Roll. Reject it here instead, so a parsed
+        // pool can always be rolled. Only the upper bound can be exceeded: dice terms are never
+        // negative, so the smallest total (die count + modifier) is at least int.MinValue.
+        var largestTotal = modifier;
+        foreach (var die in dice)
+        {
+            largestTotal += die.SideCount;
+        }
+
+        if (largestTotal > int.MaxValue)
+        {
+            return Result<Dice?>.Failure("Result value is out of range.");
         }
 
         return Result<Dice?>.Success(new Dice(dice, (int)modifier));
