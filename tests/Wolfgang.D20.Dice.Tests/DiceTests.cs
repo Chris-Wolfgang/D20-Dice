@@ -1052,4 +1052,41 @@ public class DiceTests
         Assert.True(reparsed.Succeeded);
         Assert.Equal(parsed.Value, reparsed.Value);
     }
+
+
+
+    [Fact]
+    public void A_pool_built_from_a_count_equals_the_same_pool_built_from_separate_dice()
+    {
+        var fromCount = new Dice(3, 6, 2);
+        var fromSeparateDice = new Dice(new[] { new Die(6), new Die(6), new Die(6) }, 2);
+
+        Assert.Equal(fromSeparateDice, fromCount);
+        Assert.Equal(fromSeparateDice.GetHashCode(), fromCount.GetHashCode());
+        Assert.Equal(3, fromCount.Count);
+        Assert.All(fromCount, die => Assert.Equal(6, die.SideCount));
+    }
+
+
+
+    [Fact]
+    public void Removing_a_die_from_a_pool_built_from_a_count_removes_exactly_one()
+    {
+        var dice = new Dice(3, 6);
+
+        var smaller = dice.Without(new Die(6));
+
+        Assert.Equal(2, smaller.Count);
+        Assert.Equal(3, dice.Count);
+    }
+
+
+
+    [Fact]
+    public void A_collection_longer_than_the_limit_is_rejected()
+    {
+        var tooMany = Enumerable.Repeat(new Die(6), Dice.MaxDieCount + 1).ToList();
+
+        Assert.Throws<ArgumentException>(() => new Dice(tooMany));
+    }
 }

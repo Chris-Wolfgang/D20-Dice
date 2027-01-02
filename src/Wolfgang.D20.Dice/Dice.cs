@@ -36,7 +36,7 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     // giving characters back could never produce a match and the atomic groups accept the same strings.
     private const string TokenPattern = @"\G(?>\s*)(?<sign>[+-]?)(?>\s*)(?:(?<dieCount>[0-9]*)[dD](?<sideCount>[0-9]+)|(?<modifier>[0-9]+))(?>\s*)";
 
-    private readonly List<Die> _dice = new();
+    private readonly List<Die> _dice;
 
 
 
@@ -66,7 +66,8 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// <see cref="TryParse"/> fails for anything larger; see
     /// <a href="https://github.com/Chris-Wolfgang/D20-Dice/blob/main/docs/adr/0009-bounded-die-count.md">ADR-0009</a>.
     /// 10,000 is far beyond any tabletop pool (a 20th-level fireball is 20d6) while keeping the worst
-    /// case to tens of kilobytes and a few microseconds.
+    /// case to about a hundred kilobytes retained per pool and a few hundred microseconds per
+    /// <see cref="Roll"/> (measured for a full pool of identical dice on a 64-bit runtime).
     /// </remarks>
     public static int MaxDieCount => MaxDieCountValue;
 
@@ -106,11 +107,16 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
         }
 
         // sideCount is validated by the Die constructor, which throws the same
-        // ArgumentOutOfRangeException with the same parameter name. dieCount >= 1
-        // guarantees the loop constructs at least one Die, so no invalid value escapes.
+        // ArgumentOutOfRangeException with the same parameter name. It runs before the list is
+        // allocated, so no invalid value escapes.
+        // One Die serves the whole pool, as in TryParse: a Die is immutable and compared by
+        // value, so identical dice need not be separate objects. The list is sized up front so
+        // it never grows. A full pool then costs one array of references, not 10,000 objects.
+        var die = new Die(sideCount);
+        _dice = new List<Die>(dieCount);
         for (var i = 0; i < dieCount; i++)
         {
-            _dice.Add(new Die(sideCount));
+            _dice.Add(die);
         }
         Modifier = modifier;
     }
@@ -140,6 +146,12 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
         {
             throw new ArgumentNullException(nameof(dice));
         }
+
+        // Size the list up front when the source knows its length, so it does not grow by
+        // doubling. Capped at the limit: a longer collection is rejected in the loop below.
+        _dice = dice is ICollection<Die> collection
+            ? new List<Die>(Math.Min(collection.Count, MaxDieCountValue))
+            : new List<Die>();
 
         foreach (var die in dice)
         {
