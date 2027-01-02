@@ -65,13 +65,23 @@ jobs:
           protected=(); other=()
           for file in "${all_changed[@]}"; do
             case "$file" in
-              .editorconfig|Directory.Build.props|Directory.Build.targets|BannedSymbols.txt|coverlet.runsettings|.config/dotnet-tools.json|.gitleaks.toml|scripts/changelog.ps1|scripts/tfm-parity.ps1|scripts/build-pr.ps1|scripts/third-party-notices.ps1) protected+=("$file") ;;
+              .config/dotnet-tools.json|.gitleaks.toml|scripts/changelog.ps1|scripts/tfm-parity.ps1|scripts/build-pr.ps1|scripts/third-party-notices.ps1) protected+=("$file") ;;
               *)
+                # Everything else is matched by NAME AT ANY DEPTH: MSBuild stops at the
+                # nearest Directory.Build.props, so a nested copy replaces the root file for
+                # its folder, and a per-project runsettings or BannedSymbols.txt does the same.
+                #   - Directory.Build.props/.targets, Directory.Packages.props: build properties,
+                #     analyzers, warnings-as-errors, package versions
+                #   - BannedSymbols.txt, *.runsettings: banned-API rules, coverage collection
+                #   - stryker-config.json: the mutation-score floor stryker.yaml enforces
+                #   - global.json: which SDK builds and tests the PR
+                #   - .github/requirements/*: the hash-pinned tools CI installs and runs
+                #   - .github/license-audit/*.json: the policy license-audit.yaml reads from
+                #     the PR's own tree, so a PR could otherwise loosen the policy it is
+                #     judged by
                 # -i: Windows (and ReSharper on it) resolve names case-insensitively, so
-                # foo.dotsettings is as live as foo.DotSettings. The license-audit policy
-                # files are read from main by license-audit.yaml, so a change to them is
-                # configuration the PR cannot test - same rule as the workflows.
-                if echo "$file" | grep -qiE '(\.(globalconfig|ruleset|DotSettings|editorconfig)|^\.github/workflows/.*\.ya?ml|^\.github/license-audit/.*\.json)$'; then protected+=("$file"); else other+=("$file"); fi ;;
+                # foo.dotsettings is as live as foo.DotSettings.
+                if echo "$file" | grep -qiE '(\.(globalconfig|ruleset|DotSettings|editorconfig|runsettings)|(^|/)(Directory\.Build\.(props|targets)|Directory\.Packages\.props|BannedSymbols\.txt|stryker-config\.json|global\.json)|^\.github/workflows/.*\.ya?ml|^\.github/license-audit/.*\.json|^\.github/requirements/.*)$'; then protected+=("$file"); else other+=("$file"); fi ;;
             esac
           done
 
