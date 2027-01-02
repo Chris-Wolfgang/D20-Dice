@@ -131,7 +131,8 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// <param name="modifier">An optional modifier to add to the result</param>
     /// <exception cref="ArgumentNullException"><paramref name="dice"/> is null</exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="dice"/> contains a null element, or more than <see cref="MaxDieCount"/> dice
+    /// <paramref name="dice"/> is empty, contains a null element, or contains more than
+    /// <see cref="MaxDieCount"/> dice
     /// </exception>
     /// <example>
     /// <code>
@@ -167,6 +168,13 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
                 throw new ArgumentException(SequenceTooLargeMessage, nameof(dice));
             }
             _dice.Add(die);
+        }
+
+        // A pool holds at least one die, like the (int, int, int) constructor's dieCount >= 1:
+        // a pool with none has no notation that parses back.
+        if (_dice.Count == 0)
+        {
+            throw new ArgumentException(EmptyPoolMessage, nameof(dice));
         }
         Modifier = modifier;
     }
@@ -330,6 +338,9 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// <param name="die">The die to remove.</param>
     /// <returns>A new <see cref="Dice"/> without the first matching die.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="die"/> is null.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="die"/> matches the only die in the pool: a pool holds at least one die.
+    /// </exception>
     public Dice Without(Die die)
     {
         if (die is null)
@@ -339,6 +350,11 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
 
         var dice = new List<Die>(_dice);
         dice.Remove(die);
+        if (dice.Count == 0)
+        {
+            throw new InvalidOperationException(EmptyPoolMessage);
+        }
+
         return new Dice(dice, Modifier);
     }
 
@@ -387,8 +403,7 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// <returns>
     /// The dice grouped by side count (in the order each side count first appears), followed by the
     /// modifier. Dice order is not significant. The modifier is omitted when zero, and a negative
-    /// modifier renders with a leading minus sign. An empty collection renders only the modifier
-    /// (or an empty string when the modifier is zero).
+    /// modifier renders with a leading minus sign.
     /// </returns>
     /// <example>
     /// <code>
@@ -540,7 +555,8 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// dice terms (<c>XdY</c>) and flat modifiers (<c>+Z</c> / <c>-Z</c>), as long as the dice add up to no
     /// more than <see cref="MaxDieCount"/>. Every term after the first needs a <c>+</c> or <c>-</c>
     /// operator. Whitespace is allowed around terms and operators (<c>2d6 + 3</c>) but not inside a term,
-    /// so <c>2d6 3</c> and <c>2 d6</c> fail. Notation whose largest possible total does not fit in an
+    /// so <c>2d6 3</c> and <c>2 d6</c> fail. Notation with no dice term (<c>+3</c>, <c>20</c>) fails.
+    /// Notation whose largest possible total does not fit in an
     /// <see cref="int"/> (for example <c>1d6+2147483647</c>) fails too, so a parsed pool never throws
     /// <see cref="OverflowException"/> from <see cref="MinValue"/>, <see cref="MaxValue"/> or <see cref="Roll"/>.
     /// </param>
@@ -633,6 +649,12 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
     /// </summary>
     private static Result<Dice?> TryBuild(List<Die> dice, long modifier)
     {
+        // Modifier-only notation ("+3", "20") names no dice, and a pool holds at least one die.
+        if (dice.Count == 0)
+        {
+            return Result<Dice?>.Failure("Dice notation must contain at least one die term, for example 1d6.");
+        }
+
         if (modifier < int.MinValue || modifier > int.MaxValue)
         {
             return Result<Dice?>.Failure("Modifier value is out of range.");
@@ -795,4 +817,8 @@ public sealed class Dice : IDice, IReadOnlyCollection<Die>, IEquatable<Dice>
 
     private static readonly string SequenceTooLargeMessage =
         "Sequence cannot contain more than " + MaxDieCountValue.ToString(CultureInfo.InvariantCulture) + " dice.";
+
+
+
+    private const string EmptyPoolMessage = "A pool must contain at least one die.";
 }

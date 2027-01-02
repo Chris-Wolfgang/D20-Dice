@@ -575,12 +575,15 @@ public class DiceTests
 
 
 
-    [Fact]
-    public void ToString_when_collection_is_empty_renders_modifier_only()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(-2)]
+    public void A_pool_with_no_dice_cannot_be_constructed(int modifier)
     {
-        Assert.Equal(string.Empty, new Dice(Array.Empty<Die>()).ToString());
-        Assert.Equal("+3", new Dice(Array.Empty<Die>(), 3).ToString());
-        Assert.Equal("-2", new Dice(Array.Empty<Die>(), -2).ToString());
+        var exception = Assert.Throws<ArgumentException>(() => new Dice(Array.Empty<Die>(), modifier));
+
+        Assert.Equal("dice", exception.ParamName);
     }
 
 
@@ -771,8 +774,6 @@ public class DiceTests
     [InlineData("2D6", 2, 0, "2d6")]           // the regex accepts [dD]; ToString always emits d
     [InlineData("2D6+1D4", 3, 0, "2d6+1d4")]
     [InlineData("+2d6", 2, 0, "2d6")]          // a leading + on a dice term is a no-op sign
-    [InlineData("+3", 0, 3, "+3")]             // modifier-only notation: an empty pool with a modifier
-    [InlineData("-2", 0, -2, "-2")]
     public void TryParse_when_notation_is_valid_returns_new_Dice(string notation, int dieCount, int modifier, string roundTrip)
     {
         var result = Dice.TryParse(notation);
@@ -970,7 +971,6 @@ public class DiceTests
 
     [Theory]
     [InlineData("1d6-2147483648", int.MinValue)]
-    [InlineData("-2147483648", int.MinValue)]
     [InlineData("1d6+2147483641", int.MaxValue - 6)]   // the largest modifier 1d6 can carry
     public void TryParse_when_modifier_is_an_int_boundary_returns_new_Dice(string notation, int modifier)
     {
@@ -1132,5 +1132,51 @@ public class DiceTests
 
         Assert.True(result.Failed);
         Assert.Equal("Result value is out of range.", result.ErrorMessage);
+    }
+
+
+
+    [Theory]
+    [InlineData("+3")]
+    [InlineData("-2")]
+    [InlineData("20")]
+    [InlineData("0")]
+    [InlineData("-2147483648")]
+    [InlineData("1+2")]
+    public void TryParse_when_the_notation_names_no_dice_returns_failure(string notation)
+    {
+        var result = Dice.TryParse(notation);
+
+        Assert.True(result.Failed);
+        Assert.Equal("Dice notation must contain at least one die term, for example 1d6.", result.ErrorMessage);
+    }
+
+
+
+    [Fact]
+    public void Removing_the_only_die_from_a_pool_throws()
+    {
+        var dice = new Dice(1, 6, 3);
+
+        Assert.Throws<InvalidOperationException>(() => dice.Without(new Die(6)));
+    }
+
+
+
+    [Fact]
+    public void Removing_a_die_that_does_not_match_the_only_die_returns_an_equal_copy()
+    {
+        var dice = new Dice(1, 6, 3);
+
+        Assert.Equal(dice, dice.Without(new Die(8)));
+    }
+
+
+
+    [Fact]
+    public void Every_constructible_pool_prints_notation_that_names_a_die()
+    {
+        Assert.Equal("1d6", new Dice(new[] { new Die(6) }).ToString());
+        Assert.Equal("1d6-2", new Dice(new[] { new Die(6) }, -2).ToString());
     }
 }
