@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798838440042,
+  "lastUpdate": 1798859126328,
   "repoUrl": "https://github.com/Chris-Wolfgang/D20-Dice",
   "entries": {
     "BenchmarkDotNet": [
@@ -2490,6 +2490,72 @@ window.BENCHMARK_DATA = {
             "value": 1.8218198505540688,
             "unit": "ns",
             "range": "± 0.05314841140082069"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "106f49a915e953a38f413a2069a96d1c18d7021f",
+          "message": "fix(dice)!: a pool must hold at least one die (#598) (#685)\n\nA pool with no dice could be built from an empty sequence, produced by\nWithout, and parsed from modifier-only notation such as +3. It printed\nas an empty string or a bare modifier, and the empty string did not\nparse back. The sequence constructor now throws ArgumentException for an\nempty sequence, Without throws InvalidOperationException when it would\nremove the only die, and TryParse fails for notation with no dice term.\n\nBREAKING CHANGE: empty pools are no longer constructible or parseable.\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2027-01-01T21:56:55-05:00",
+          "tree_id": "4271a54de88e9595893244112fa28dfc266e5c36",
+          "url": "https://github.com/Chris-Wolfgang/D20-Dice/commit/106f49a915e953a38f413a2069a96d1c18d7021f"
+        },
+        "date": 1798859123863,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD20",
+            "value": 8.24283899863561,
+            "unit": "ns",
+            "range": "± 0.08907208016301563"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollD6",
+            "value": 8.285678873459497,
+            "unit": "ns",
+            "range": "± 0.018810142434645117"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.RollHeterogeneous",
+            "value": 20.985982070366543,
+            "unit": "ns",
+            "range": "± 0.09436606267957602"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.TryParse",
+            "value": 1612.4006023406982,
+            "unit": "ns",
+            "range": "± 4.122342152814158"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.ToStringNotation",
+            "value": 240.5494238535563,
+            "unit": "ns",
+            "range": "± 2.5222127864377084"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.EqualsHeterogeneous",
+            "value": 303.2256242434184,
+            "unit": "ns",
+            "range": "± 1.6125856374537986"
+          },
+          {
+            "name": "Wolfgang.D20.Benchmarks.DiceBenchmarks.GetHashCodeHeterogeneous",
+            "value": 3.975403405725956,
+            "unit": "ns",
+            "range": "± 0.010999279428191155"
           }
         ]
       }
