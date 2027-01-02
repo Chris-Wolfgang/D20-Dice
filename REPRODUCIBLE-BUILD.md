@@ -32,7 +32,7 @@ Determinism is configured in [`Directory.Build.props`](Directory.Build.props),
 | --- | --- |
 | `Deterministic` (SDK default `true`) | Removes timestamps and other non-deterministic metadata from the assembly. |
 | `ContinuousIntegrationBuild=true` (set when `CI=true`) | Enables `DeterministicSourcePaths`, so absolute source paths are replaced with stable, machine-independent tokens. |
-| `Microsoft.SourceLink.GitHub` + `EmbedUntrackedSources` | Maps source paths to their canonical repository location, which is what makes the PDB reproducible across machines. |
+| SourceLink (built into the .NET SDK since 8.0; no package reference) + `EmbedUntrackedSources` | Maps source paths to their canonical repository location, which is what makes the PDB reproducible across machines. |
 | `NormalizeGeneratedLineEndings` target (`Directory.Build.targets`) | The SDK writes its generated sources (`*.AssemblyInfo.cs`, `*.AssemblyAttributes.cs`) with the OS newline, CRLF on Windows and LF on Linux. The PDB records each file's hash and embeds its text, so the PDB, and through its checksum and the module version id the DLL, differed per OS. The target rewrites them to LF before compilation. |
 | `Microsoft.NETFramework.ReferenceAssemblies` package reference (`Wolfgang.D20.Dice.csproj`, `net462`) | The PDB records every referenced assembly's timestamp and module version id. Windows would otherwise compile against the machine's installed targeting pack and Linux against this NuGet package, which are different builds of the same reference assemblies. Referencing the package explicitly makes every OS use it. |
 
@@ -137,7 +137,7 @@ gh release download v<version> --repo Chris-Wolfgang/D20-Dice   --pattern 'SHA25
 gh attestation verify SHA256SUMS.txt --repo Chris-Wolfgang/D20-Dice
 cat BUILD-MANIFEST.txt   # build with the dotnet-sdk version it names
 
-# After step 2 above: check the assembly and symbol lines against your build.
+# After step 3 above: check the assembly and symbol lines against your build.
 cd src/Wolfgang.D20.Dice/bin/Release
 grep -E '\.(dll|pdb)$' ../../../../SHA256SUMS.txt | sha256sum -c -
 ```

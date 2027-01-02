@@ -35,7 +35,7 @@ One fragment per PR is the norm. A PR that makes two independently notable chang
 Add the `no-changelog` label to the PR. Use it for changes under `src/` that have no user-visible effect
 and are not worth an `internal` entry (typo in a comment, formatting). Dependabot PRs are exempt automatically.
 
-The CI check reads labels at the time the PR event fires. After adding the label, re-run the
+The CI check reads the PR's current labels each time the job runs. After adding the label, re-run the
 *Changelog Fragment Check* job or push a commit.
 
 ## The check

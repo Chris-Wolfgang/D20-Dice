@@ -88,9 +88,10 @@ Ensure the following settings are enabled:
 ### Expected Workflow Behavior
 
 1. **validate-release** (3-10 minutes, Windows)
+   - Refuses a tag whose commit is not on `main` (main's tip or an ancestor of it), before anything is built
    - Checks the tag against the `<Version>` / `<PackageVersion>` values found in `src/`
    - Runs every target framework of every test project with coverage
-   - Enforces the 95 % coverage gate and uploads the report
+   - Enforces the coverage gate (95 % for product assemblies, 100 % for test assemblies) and uploads the report
 
 2. **pack-and-validate** (2-5 minutes, Windows)
    - Packs NuGet packages, smoke-tests installing each one into a scratch project
@@ -100,7 +101,9 @@ Ensure the following settings are enabled:
 3. **verify-docs-build** (Windows) — skipped when there is no `docfx_project/docfx.json`
    - Builds the DocFX site without deploying, so a docs error blocks the package instead of landing after it
 
-4. **publish-nuget** (1-2 minutes, Windows) — only when packages were produced
+   **aot-smoke** runs beside jobs 2 and 3, after `validate-release`: it calls `aot-smoke.yaml` (the same native AOT publish-and-run check every pull request passes) on the tagged commit.
+
+4. **publish-nuget** (1-2 minutes, Windows) — only when packages were produced, and only after `verify-docs-build` and `aot-smoke` pass
    - `actions/attest-build-provenance` signs a SLSA provenance attestation for each `.nupkg` (recorded under the repo's Attestations; verify with `gh attestation verify <pkg>.nupkg --repo <owner>/<repo> --signer-workflow <owner>/<repo>/.github/workflows/release.yaml`)
    - `NuGet/login` mints a short-lived key via OIDC trusted publishing
    - `dotnet nuget push --skip-duplicate` for every `.nupkg`
@@ -200,10 +203,11 @@ Before pushing a production release tag (for example `v1.0.0`):
                             ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  validate-release (Windows)                                  │
+│  • Tagged commit is on main                                  │
 │  • Tag == a <Version> / <PackageVersion> under src/           │
 │  • Restore & Build (Release)                                 │
 │  • Test every TFM of every test project, with coverage       │
-│  • Coverage gate: 95 % line coverage                         │
+│  • Coverage gate: 95 % product, 100 % test assemblies        │
 └──────────────────────────────────────────────────────────────┘
                             │
                             ▼ (only if tests pass)
@@ -220,7 +224,8 @@ Before pushing a production release tag (for example `v1.0.0`):
 │  DocFX build, no deploy                                      │
 └──────────────────────────────────────────────────────────────┘
                             │
-                            ▼ (only if docs build)
+                            ▼ (only if docs build and aot-smoke passed;
+                            │  aot-smoke runs after validate-release)
 ┌──────────────────────────────────────────────────────────────┐
 │  publish-nuget (Windows)                                     │
 │  • SLSA build-provenance attestation per .nupkg              │
