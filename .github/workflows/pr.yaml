@@ -1147,7 +1147,7 @@ jobs:
             # gates their coverage. Skipped here, they never enter this stage's ran-assemblies
             # ledger, so the row check below does not expect them either.
             # The skip comes AFTER TFM discovery so a TFM Stage 1 cannot run (its allowlist is
-            # net5.0-net10.0 + netcoreapp3.1; e.g. net48 or net8.0-windows) is still reported
+            # net5.0-net11.0 + netcoreapp3.1; e.g. net48 or net8.0-windows) is still reported
             # as running nowhere, instead of vanishing with the project.
             if ($testProj.Name -like '*.Tests.Integration.*') {
               $notOnStage1 = @($allFrameworks | Where-Object { $_ -notmatch '^(net(5\.0|6\.0|7\.0|8\.0|9\.0|10\.0|11\.0)|netcoreapp3\.1)$' })
@@ -1627,14 +1627,14 @@ jobs:
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -not -name "*.Tests.Integration.*" -print0)
 
           # Report any integration test projects deliberately excluded from the
-          # coverage gate, so the skip is visible rather than silent (they are
-          # expected to run in a separate workflow).
+          # coverage gate, so the skip is visible rather than silent (Stage 1 runs
+          # them and gates their coverage).
           excluded_integration=()
           while IFS= read -r -d '' file; do
             excluded_integration+=("$file")
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -name "*.Tests.Integration.*" -print0)
           if [ ${#excluded_integration[@]} -gt 0 ]; then
-            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from the coverage gate (expected to run in a separate workflow): ${excluded_integration[*]}"
+            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from this stage's coverage gate (Stage 1 runs them and gates their coverage): ${excluded_integration[*]}"
           fi
 
           if [ ${#test_projects[@]} -eq 0 ]; then
@@ -2138,9 +2138,10 @@ jobs:
             echo "=========================================="
             
             # Projects that set <RequiresLinuxContainers>true</RequiresLinuxContainers> are skipped
-            # here, as on Stages 2 and 3: the containers those suites start are x64 images
+            # here: the containers those suites start are x64 images
             # (SQL Server has no arm64 image). Stage 1 (Linux x64) runs and coverage-gates them. The marker decides, not
-            # the project name. A failed evaluation fails the step, and so does any value other
+            # the project name. (Stages 2 and 3 do not read the marker; they skip by the project
+            # name *.Tests.Integration.*.) A failed evaluation fails the step, and so does any value other
             # than true, false or empty.
             if ! rlc_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:RequiresLinuxContainers 2>"$RUNNER_TEMP/msbuild-eval.err"); then
               echo "::error file=$test_proj::MSBuild evaluation of RequiresLinuxContainers failed for $test_proj"; cat "$RUNNER_TEMP/msbuild-eval.err"; exit 1
@@ -2483,9 +2484,10 @@ jobs:
             echo "=========================================="
             
             # Projects that set <RequiresLinuxContainers>true</RequiresLinuxContainers> are skipped
-            # here, as on Stages 2 and 3: the containers those suites start are x64 images
+            # here: the containers those suites start are x64 images
             # (SQL Server has no arm64 image). Stage 1 (Linux x64) runs and coverage-gates them. The marker decides, not
-            # the project name. A failed evaluation fails the step, and so does any value other
+            # the project name. (Stages 2 and 3 do not read the marker; they skip by the project
+            # name *.Tests.Integration.*.) A failed evaluation fails the step, and so does any value other
             # than true, false or empty.
             if ! rlc_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:RequiresLinuxContainers 2>"$RUNNER_TEMP/msbuild-eval.err"); then
               echo "::error file=$test_proj::MSBuild evaluation of RequiresLinuxContainers failed for $test_proj"; cat "$RUNNER_TEMP/msbuild-eval.err"; exit 1

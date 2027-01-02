@@ -992,9 +992,19 @@ jobs:
           Write-Host "Documentation built successfully - release may proceed"
 
   # Publish to NuGet (only if validation passed)
+  # ============================================================================
+  # AOT SMOKE: the same workflow that gates every pull request, run on the tagged
+  # commit. A release whose native AOT publish or AOT test run fails is not
+  # published: publish-nuget needs this job.
+  # ============================================================================
+  aot-smoke:
+    name: AOT Smoke (tagged commit)
+    needs: validate-release
+    uses: ./.github/workflows/aot-smoke.yaml  # zizmor: ignore[self-repository]
+
   publish-nuget:
     name: Publish to NuGet.org
-    needs: [pack-and-validate, verify-docs-build]
+    needs: [pack-and-validate, verify-docs-build, aot-smoke]
     if: needs.pack-and-validate.outputs.has-packages == 'true'
     runs-on: windows-latest
     permissions:
